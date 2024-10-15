@@ -15,7 +15,7 @@ RUN npm install
 
 # Copy the entire backend source code into the container
 # This includes application code, configuration files, and other assets
-COPY meteo-backends/ .
+COPY meteo-backend/ .
 
 # Expose port 3000, assuming the backend server listens on this port
 # Adjust if the backend server uses a different port

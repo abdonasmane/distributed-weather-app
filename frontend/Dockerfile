@@ -25,4 +25,6 @@ EXPOSE 5173
 
 # Set the default command to run the Vite development server
 # This will start the frontend application in development mode
-CMD ["npm", "run", "dev"]
+# the -- host is for Dev mod only, allowing the server to listen
+# on all interfaces !!!! MUST CHANGE IT FOR PRODUCTION !!!
+CMD ["npm", "run", "dev", "--", "--host"]
