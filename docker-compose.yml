@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+    ports:
+      - "3000:3000"
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "5173:5173"
+    environment:
+      # for developers, use this link to contact the backend
+      VITE_BACKEND_URL: http://localhost:3000
+    depends_on:
+      - backend  # Ensure the backend starts before the frontend
+
+networks:
+  default:
+    name: meteo-network

@@ -1,5 +1,16 @@
 # Starting the Containers
 
+## Frontend+Backend
+
+1. Build and run the app container:
+   ```bash
+   docker-compose up --build
+   ```
+2. Stop with Ctrl+C and run this cmd to remove the containers:
+   ```bash
+   docker-compose down
+   ```
+
 ## Backend
 
 1. Navigate to the backend directory:
