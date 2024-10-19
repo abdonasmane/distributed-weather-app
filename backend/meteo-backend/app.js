@@ -23,7 +23,7 @@ app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.urlencoded({ extended: true }));
-app.use(express.static(path.join(__dirname, '../frontend/meteo-frontend')));
+app.use(express.static(path.join(__dirname, '../../frontend/meteo-frontend')));
 app.use(cors());
 
 app.use('/', indexRouter);
@@ -31,7 +31,7 @@ app.use('/users', usersRouter);
 app.get('/weather', weatherRouter);
 app.post('/weather', weatherRouter);
 app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, '../frontend/meteo-frontend/index.html'));
+  res.sendFile(path.join(__dirname, '../../frontend/meteo-frontend/index.html'));
 });
 
 

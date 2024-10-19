@@ -48,6 +48,7 @@ router.post('/weather', async (req, res) => {
     console.log("Received city: ", city);
 
     try {
+        console.log('Using API Key:', process.env.OPENWEATHER_API_KEY);
         const apiUrl = `http://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${api_key}&units=metric`;
         const response = await axios.get(apiUrl);
         const weatherData = response.data;
