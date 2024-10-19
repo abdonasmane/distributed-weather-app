@@ -1,7 +1,7 @@
-GET http://localhost:3000/weather
+POST http://localhost:3000/weather
+
 Content-Type: application/json
 
 {
-    "type": "daily",
-    "city": "los angelos"
+    "city": "london"
 }

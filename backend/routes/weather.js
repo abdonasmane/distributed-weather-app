@@ -5,26 +5,31 @@ const axios = require('axios');
 const api_key = process.env.OPENWEATHER_API_KEY
 
 
-router.get('/', async (req, res) => {
-    const { city, type } = req.body;
-    // const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${api_key}`;
-    // try {
-    //     const response = await axios.get(url);
-    //     
-    // } catch (error) {
-    //     
-    // }
+
+router.post('/weather', async (req, res) => {
+    const city = req.body.city;
+    console.log("Received city: ", req.body.city);
     try {
-        let weatherApiUrl = "";
-        if (type == "daily") {
-            weatherApiUrl = `https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${api_key}`;
-        }
-        const response = await axios.get(weatherApiUrl);
-        const data = response.data;
-        res.render('weather', { weather: data });
+        const apiUrl = `http://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${api_key}&units=metric`;
+        const response = await axios.get(apiUrl);
+        const weatherData = response.data;
+        const data = {
+            city: city,
+            temperature: weatherData.main.temp + ' °C',
+            description: weatherData.weather[0].description,
+            humidity: weatherData.main.humidity + '%'
+        };
+        res.render('weather', { weatherData: data });
     } catch (error) {
-        res.status(500).send(error.toString());
+        console.error('Error fetching weather data:', error);
+        res.render('weather', { weatherData: null, error: 'Error fetching weather data' });
     }
 });
-module.exports = router;
 
+router.get('/weather', (req, res) => {
+    res.render('weather', { weatherData: "" }); 
+    console.log("Here is your form");
+});
+
+
+module.exports = router;
