@@ -1,5 +1,15 @@
 # Starting the Containers
 
+## Important Notice: Create `.env` File
+
+Before starting the application, make sure to create a `.env` file in the `backend/meteo-backend` directory with the following content:
+
+```bash
+API_KEY=api-key-received-by-mail
+```
+
+#### This API key is required for the backend to run correctly.
+
 ## Frontend+Backend
 
 1. Build and run the app container:
@@ -14,6 +24,7 @@
 ## Backend
 
 1. Navigate to the backend directory:
+
    ```bash
    cd backend
    ```
@@ -27,6 +38,7 @@
 ## Frontend
 
 1. Navigate to the frontend directory:
+
    ```bash
    cd frontend
    ```
@@ -41,4 +53,3 @@
 
 - Frontend: [http://localhost:5173/](http://localhost:5173/)
 - Backend: [http://localhost:3000/](http://localhost:3000/)
-
