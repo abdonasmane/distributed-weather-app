@@ -11,4 +11,4 @@ COPY ./init-db.d/ /docker-entrypoint-initdb.d/
 RUN chmod +x /docker-entrypoint-initdb.d/init-user-db.sh
 
 # Default command (handled by the mongo image)
-CMD ["mongod"]
+CMD ["mongod", "--bind_ip_all"]
