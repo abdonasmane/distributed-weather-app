@@ -46,7 +46,7 @@
       # Copy the entire directory containing Docker Compose and Dockerfiles
       - name: Copy application directory to remote instance
         copy:
-          src: ../../meteo.tar.gz  # Adjust the source path based on where the directory is located
+          src: ~/meteo.tar.gz  # Adjust the source path based on where the directory is located
           dest: /home/{{ ansible_user }}  # Destination path on the remote machine
           owner: "{{ ansible_user }}"
           group: "{{ ansible_user }}"

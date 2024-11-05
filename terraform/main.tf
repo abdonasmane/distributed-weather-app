@@ -29,7 +29,7 @@ resource "google_compute_instance" "meteo_instance" {
   }
 
   metadata = {
-    ssh-keys = "debian:${var.gcp_ssh_key}"
+    ssh-keys = "debian:${var.gcp_pub_ssh_key}"
   }
 
   network_interface {
@@ -38,7 +38,7 @@ resource "google_compute_instance" "meteo_instance" {
   }
 }
 
-variable "gcp_ssh_key" {
+variable "gcp_pub_ssh_key" {
   type = string
   default = ""
 }

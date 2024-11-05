@@ -1,0 +1,36 @@
+stages:
+  - prepare
+  - deploy
+
+create_ssh_key_file:
+  stage: prepare
+  script:
+    - echo "$GCP_PRV_SSH_KEY" > ~/.ssh/meteo_gcp_key
+    - chmod 600 ~/.ssh/meteo_gcp_key
+  artifacts:
+    paths:
+      - ~/.ssh/meteo_gcp_key
+compress_app:
+  stage: prepare
+  script:
+    - cd $CI_PROJECT_DIR
+    - tar -czvf meteo.tar.gz .
+    - mv meteo.tar.gz ~/
+
+deploy:
+  stage: deploy
+  script:
+    - cd terraform
+    - terraform init
+    - terraform apply -var="gcp_pub_ssh_key=$GCP_PUB_SSH_KEY" -auto-approve
+    - export INSTANCE_IP=$(terraform output -raw instance_public_ip)
+    - echo "Instance IP: $INSTANCE_IP"
+    
+    - cd ..
+    - cd ansible
+    
+    # Replace IP_ADDRESS with the actual instance IP in inventory.ini
+    - sed -i "s/IP_ADDRESS/$INSTANCE_IP/g" inventory.ini
+    
+    # Run Ansible playbook
+    - ansible-playbook -i inventory.ini playbook.yml
