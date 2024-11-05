@@ -5,7 +5,7 @@
 Before starting the application, make sure to create a `.env` file in the `backend/meteo-backend` directory with the following content:
 
 ```bash
-API_KEY=api-key-received-by-mail
+OPENWEATHER_API_KEY=api-key-received-by-mail
 ```
 
 #### This API key is required for the backend to run correctly.
