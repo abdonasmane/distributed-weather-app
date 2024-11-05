@@ -28,9 +28,7 @@ deploy:
     - cd terraform
     - terraform init
     - terraform apply -var="gcp_pub_ssh_key=$GCP_PUB_SSH_KEY" -auto-approve
-    - export INSTANCE_IP=$(terraform output -raw instance_public_ip)
-    - echo "Instance IP: $INSTANCE_IP"
-    
+    - export INSTANCE_IP=$(terraform output -raw instance_public_ip)    
     - cd ../ansible
     - sed -i "s/IP_ADDRESS/$INSTANCE_IP/g" inventory.ini
     - ansible-playbook -i inventory.ini playbook.yml
