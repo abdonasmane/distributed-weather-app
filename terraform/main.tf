@@ -28,10 +28,19 @@ resource "google_compute_instance" "meteo_instance" {
     }
   }
 
+  metadata = {
+    ssh-keys = "debian:${var.gcp_ssh_key}"
+  }
+
   network_interface {
     network = "default"
     access_config {}
   }
+}
+
+variable "gcp_ssh_key" {
+  type = string
+  default = ""
 }
 
 # Output the public IP of the instance

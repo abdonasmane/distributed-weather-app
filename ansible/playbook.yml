@@ -1,6 +1,9 @@
 - hosts: meteo_servers
   become: true
+  vars:
+    ansible_ssh_common_args: '-o StrictHostKeyChecking=no'
   tasks:
+    
     - name: Update system packages
       apt:
         update_cache: yes
@@ -10,10 +13,72 @@
         name: docker.io
         state: present
         update_cache: yes
+    
+    - name: Get OS and architecture
+      shell: |
+        echo "$(uname -s)-$(uname -m)"
+      register: os_info
+
+    - name: Determine latest Docker Compose version
+      uri:
+        url: "https://api.github.com/repos/docker/compose/releases/latest"
+        return_content: yes
+      register: latest_release
+
+    - name: Set Docker Compose download URL
+      set_fact:
+        compose_url: "https://github.com/docker/compose/releases/download/{{ latest_release.json.tag_name }}/docker-compose-{{ os_info.stdout }}"
 
     - name: Install Docker Compose
       get_url:
-        url: "https://github.com/docker/compose/releases/download/2.29.7/docker-compose-$(uname -s)-$(uname -m)"
+        url: "{{ compose_url }}"
         dest: /usr/local/bin/docker-compose
         mode: 'u+x,g+x'
 
+    - name: Start Docker service
+      service:
+        name: docker
+        state: started
+        enabled: true
+
+    - block:
+
+      # Copy the entire directory containing Docker Compose and Dockerfiles
+      - name: Copy application directory to remote instance
+        copy:
+          src: ../../meteo.tar.gz  # Adjust the source path based on where the directory is located
+          dest: /home/{{ ansible_user }}  # Destination path on the remote machine
+          owner: "{{ ansible_user }}"
+          group: "{{ ansible_user }}"
+          mode: '0755'
+    
+      - name: Ensure the application directory exists on remote instance
+        file:
+          path: /home/{{ ansible_user }}/meteo/
+          state: directory
+          owner: "{{ ansible_user }}"
+          group: "{{ ansible_user }}"
+          mode: '0755'
+      
+      - name: Extract application directory on remote instance
+        unarchive:
+          src: /home/{{ ansible_user }}/meteo.tar.gz
+          dest: /home/{{ ansible_user }}/meteo/
+          remote_src: yes  # Indicates that the archive is already on the remote machine
+      
+      rescue:
+        - name: Revert changes if the block fails
+          file:
+            path: /home/{{ ansible_user }}/meteo/
+            state: absent  # This removes the directory and its contents
+
+    - name: Remove meteo.tar.gz file if it exists
+      file:
+        path: /home/{{ ansible_user }}/meteo.tar.gz
+        state: absent  # This removes the file if it exists
+
+    # Run Docker Compose from the copied directory
+    - name: Run Docker Compose to build and start containers
+      command: docker-compose up --build -d
+      args:
+        chdir: /home/{{ ansible_user }}/meteo
