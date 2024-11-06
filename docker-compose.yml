@@ -58,7 +58,7 @@ services:
       - "80:5173"
     environment:
       # for developers, use this link to contact the backend
-      VITE_BACKEND_URL: http://localhost:3000
+      VITE_BACKEND_URL: http://backend-container:3000
     depends_on:
       - backend  # Ensure the backend starts before the frontend
 

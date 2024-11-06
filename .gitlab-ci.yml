@@ -1,34 +1,51 @@
 stages:
-  - prepare
   - deploy
-
-create_ssh_key_file:
-  stage: prepare
-  script:
-    - echo "$GCP_PRV_SSH_KEY" > ~/.ssh/meteo_gcp_key
-    - chmod 600 ~/.ssh/meteo_gcp_key
-  artifacts:
-    paths:
-      - ~/.ssh/meteo_gcp_key
-
-compress_app:
-  stage: prepare
-  script:
-    - cd $CI_PROJECT_DIR
-    - tar -czvf meteo.tar.gz .
-    - mv meteo.tar.gz ~/
+  - cleanup
 
 deploy:
   stage: deploy
+  image: nasmanea/my-gcloud-terraform-ansible:latest
+  allow_failure: true
+  tags: 
+    - docker
   before_script:
+    - cd $CI_PROJECT_DIR
+    - echo "OPENWEATHER_API_KEY=$OPENWEATHER_API_KEY" > .env
+    # compress project
+    - tar -czvf ~/meteo.tar.gz -C $CI_PROJECT_DIR .
+    # prepare ssh keys
+    - echo "$GCP_PRV_SSH_KEY" > ~/.ssh/meteo_gcp_key
+    - chmod 600 ~/.ssh/meteo_gcp_key
+    # prepare gcp ceredentials
     - echo "$GCP_CREDENTIALS" > /tmp/account.json
+    - export GOOGLE_APPLICATION_CREDENTIALS="/tmp/account.json"
     - gcloud auth activate-service-account --key-file=/tmp/account.json
     - gcloud config set project meteo-app-imag
   script:
-    - cd terraform
+    - cd $CI_PROJECT_DIR/terraform
     - terraform init
     - terraform apply -var="gcp_pub_ssh_key=$GCP_PUB_SSH_KEY" -auto-approve
-    - export INSTANCE_IP=$(terraform output -raw instance_public_ip)    
+    - export INSTANCE_IP=$(terraform output -raw instance_public_ip)
+    - until nc -z $INSTANCE_IP 22 2>/dev/null; do
+        echo "Waiting for SSH to become available...";
+        sleep 5;
+      done
     - cd ../ansible
     - sed -i "s/IP_ADDRESS/$INSTANCE_IP/g" inventory.ini
     - ansible-playbook -i inventory.ini playbook.yml
+
+cleanup:
+  stage: cleanup
+  image: nasmanea/my-gcloud-terraform-ansible:latest
+  when: manual  # Only trigger this job manually
+  allow_failure: true
+  before_script:
+    # Ensure we have the GCP credentials available again
+    - echo "$GCP_CREDENTIALS" > /tmp/account.json
+    - export GOOGLE_APPLICATION_CREDENTIALS="/tmp/account.json"
+    - gcloud auth activate-service-account --key-file=/tmp/account.json
+    - gcloud config set project meteo-app-imag
+  script:
+    # ADD ALL GCP INSTANCES HERE !!!!!
+    - gcloud compute firewall-rules delete meteo-firewall --quiet
+    - gcloud compute instances delete meteo-instance --zone=us-central1-a --quiet
