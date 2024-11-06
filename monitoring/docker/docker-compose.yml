@@ -1,0 +1,39 @@
+services:
+   prometheus:
+      image: prom/prometheus:latest
+      container_name: prometheus
+      ports:
+         - "9090:9090"  # Expose Prometheus UI on port 9090
+      volumes:
+         - ../config/prometheus.yml:/etc/prometheus/prometheus.yml  # Prometheus config file
+         - prometheus-data:/prometheus  # Persist Prometheus data
+      restart: unless-stopped
+      command:
+         - "--config.file=/etc/prometheus/prometheus.yml"
+
+   grafana:
+      image: grafana/grafana:latest
+      container_name: grafana
+      ports:
+         - "3000:3000"  # Expose Grafana UI on port 3000
+      volumes:
+         - grafana-data:/var/lib/grafana  # Persist Grafana data
+      restart: unless-stopped
+
+   cadvisor:
+      image: gcr.io/cadvisor/cadvisor:latest
+      container_name: cadvisor
+      volumes:
+         - /:/rootfs:ro  # Root filesystem for host metrics
+         - /var/run:/var/run:ro  # Access to Docker runtime data
+         - /sys:/sys:ro  # System information
+         - /var/lib/docker/:/var/lib/docker:ro  # Docker metadata
+         - /dev/disk/:/dev/disk:ro  # Disk information
+      devices:
+         - /dev/kmsg  # Access to kernel messages
+
+volumes:
+   prometheus-data:  # Volume for Prometheus data
+      driver: local
+   grafana-data:  # Volume for Grafana data
+      driver: local
