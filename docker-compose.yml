@@ -1,6 +1,22 @@
 version: '3.8'
 
 services:
+  weather-fetch-server:
+    image: weather-fetch-server
+    build:
+      context: ./weather-fetch-server
+    container_name: weather-fetch-server
+    networks:
+      - meteo-network  # Use the common meteo-network
+    environment:
+      - KAFKA_BROKER=kafka:9092
+      - ZOOKEEPER_HOST=zookeeper:2181
+      - OPENWEATHER_API_KEY=${OPENWEATHER_API_KEY}
+    ports:
+      - "3001:3001"
+    depends_on:
+      - kafka
+
   zookeeper:
     container_name: zookeeper-container
     image: confluentinc/cp-zookeeper:latest
@@ -9,6 +25,8 @@ services:
       ZOOKEEPER_TICK_TIME: 50
     ports:
       - "2181:2181"
+    networks:
+      - meteo-network  # Make sure Zookeeper is on the same network
 
   kafka:
     container_name: kafka-container
@@ -18,13 +36,16 @@ services:
     environment:
       KAFKA_BROKER_ID: 1
       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka-container:9092
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
       KAFKA_NUM_PARTITIONS: 1
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
     depends_on:
       - zookeeper
+    networks:
+      - meteo-network  # Ensure Kafka is also on the same network
 
   backend:
     container_name: backend-container
@@ -34,7 +55,8 @@ services:
       - "3000:3000"
     depends_on:
       - kafka
-
+    networks:
+      - meteo-network  # Ensure backend is on the same network
   frontend:
     container_name: frontend-container
     build:
@@ -42,11 +64,12 @@ services:
     ports:
       - "80:5173"
     environment:
-      # for developers, use this link to contact the backend
-      VITE_BACKEND_URL: http://localhost:3000
+      VITE_BACKEND_URL: http://backend-container:3000  # Point to the backend container using service name
     depends_on:
-      - backend  # Ensure the backend starts before the frontend
+      - backend
+    networks:
+      - meteo-network  # Ensure frontend is on the same network
 
 networks:
-  default:
-    name: meteo-network
+  meteo-network:
+    name: meteo-network  # Define the network for all services to use
