@@ -23,6 +23,8 @@ app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.urlencoded({ extended: true }));
+
+// Allow the server to access and serve all the frontend sattic files
 app.use(express.static(path.join(__dirname, '../../frontend/meteo-frontend')));
 app.use(cors());
 
