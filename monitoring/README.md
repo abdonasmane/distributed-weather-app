@@ -23,6 +23,9 @@ This repository contains files and configurations for setting up a monitoring st
 
 - [x] Add Prometheus configuration
 - [x] Add Docker Compose for Prometheus, Grafana, and cAdvisor
-- [ ] Use Grafana Provisioning
+- [x] Use Grafana Provisioning
+- [x] Add Node Exporter for system metrics
+- [x] Add a custom Grafana Dashboard for Node Exporter
+- [ ] Alert Configuration
 - [ ] Test in real-time usage environment
 - ...
