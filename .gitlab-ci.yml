@@ -1,6 +1,22 @@
 stages:
+  - cleanupAuto
   - deploy
-  - cleanup
+  - cleanupManuel
+
+cleanupAuto:
+  stage: cleanupAuto
+  image: nasmanea/my-gcloud-terraform-ansible:latest
+  allow_failure: true
+  before_script:
+    # Ensure we have the GCP credentials available again
+    - echo "$GCP_CREDENTIALS" > /tmp/account.json
+    - export GOOGLE_APPLICATION_CREDENTIALS="/tmp/account.json"
+    - gcloud auth activate-service-account --key-file=/tmp/account.json
+    - gcloud config set project meteo-app-imag
+  script:
+    # ADD ALL GCP INSTANCES HERE !!!!!
+    - gcloud compute firewall-rules delete meteo-firewall --quiet
+    - gcloud compute instances delete meteo-instance --zone=us-central1-a --quiet
 
 deploy:
   stage: deploy
@@ -9,10 +25,6 @@ deploy:
   tags: 
     - docker
   before_script:
-    - cd $CI_PROJECT_DIR
-    - echo "OPENWEATHER_API_KEY=$OPENWEATHER_API_KEY" > .env
-    # compress project
-    - tar -czvf ~/meteo.tar.gz -C $CI_PROJECT_DIR .
     # prepare ssh keys
     - echo "$GCP_PRV_SSH_KEY" > ~/.ssh/meteo_gcp_key
     - chmod 600 ~/.ssh/meteo_gcp_key
@@ -30,12 +42,19 @@ deploy:
         echo "Waiting for SSH to become available...";
         sleep 5;
       done
-    - cd ../ansible
+    # update some env variables
+    - cd $CI_PROJECT_DIR
+    - echo "OPENWEATHER_API_KEY=$OPENWEATHER_API_KEY" > weather-fetch-server/.env
+    - echo "VITE_BACKEND_INSTANCE_IP=$INSTANCE_IP" > frontend/meteo-frontend/.env
+    - echo -e "MONGO_INITDB_ROOT_USERNAME=$MONGO_INITDB_ROOT_USERNAME\nMONGO_INITDB_ROOT_PASSWORD=$MONGO_INITDB_ROOT_PASSWORD\nMONGO_INITDB_DATABASE_USER=$MONGO_INITDB_DATABASE_USER\nMONGO_INITDB_DATABASE_PASSWORD=$MONGO_INITDB_DATABASE_PASSWORD\nMONGO_INITDB_DATABASE=$MONGO_INITDB_DATABASE" > db/.env
+    # compress project
+    - tar -czvf ~/meteo.tar.gz -C $CI_PROJECT_DIR .
+    - cd $CI_PROJECT_DIR/ansible
     - sed -i "s/IP_ADDRESS/$INSTANCE_IP/g" inventory.ini
     - ansible-playbook -i inventory.ini playbook.yml
 
-cleanup:
-  stage: cleanup
+cleanupManuel:
+  stage: cleanupManuel
   image: nasmanea/my-gcloud-terraform-ansible:latest
   when: manual  # Only trigger this job manually
   allow_failure: true

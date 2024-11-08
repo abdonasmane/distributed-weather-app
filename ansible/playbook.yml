@@ -77,8 +77,14 @@
         path: /home/{{ ansible_user }}/meteo.tar.gz
         state: absent  # This removes the file if it exists
 
-    # Run Docker Compose from the copied directory
+    # Run Docker Compose of the App
     - name: Run Docker Compose to build and start containers
       command: docker-compose up --build -d
       args:
         chdir: /home/{{ ansible_user }}/meteo
+    
+    # Run Docker Compose for monitoring
+    - name: Run Docker Compose for monitoring
+      command: docker-compose up --build -d
+      args:
+        chdir: /home/{{ ansible_user }}/meteo/monitoring/docker

@@ -10,7 +10,7 @@ services:
     ports:
       - "2181:2181"
     networks:
-      - meteo-network  # Make sure Zookeeper is on the same network
+      - meteo-network
 
   kafka:
     container_name: kafka-container
@@ -29,36 +29,37 @@ services:
     depends_on:
       - zookeeper
     networks:
-      - meteo-network  # Ensure Kafka is also on the same network
+      - meteo-network
 
   weather-fetch-server:
     image: weather-fetch-server
     build:
       context: ./weather-fetch-server
     container_name: weather-fetch-server
-    networks:
-      - meteo-network  # Use the common meteo-network
     environment:
       - KAFKA_BROKER=kafka:9092
       - ZOOKEEPER_HOST=zookeeper:2181
-      - OPENWEATHER_API_KEY=${OPENWEATHER_API_KEY}
     ports:
       - "3001:3001"
     depends_on:
       - kafka
+    networks:
+      - meteo-network
 
-  # mongodb:
-  #   container_name: mongo-container
-  #   build:
-  #     context: ./db
-  #   ports:
-  #     - "27017:27017"
-  #   environment:
-  #     MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
-  #     MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
-  #     MONGO_INITDB_DATABASE_USER: ${MONGO_INITDB_DATABASE_USER}
-  #     MONGO_INITDB_DATABASE_PASSWORD: ${MONGO_INITDB_DATABASE_PASSWORD}
-  #     MONGO_INITDB_DATABASE: ${MONGO_INITDB_DATABASE}
+  mongodb:
+    container_name: mongo-container
+    build:
+      context: ./db
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+      MONGO_INITDB_DATABASE_USER: ${MONGO_INITDB_DATABASE_USER}
+      MONGO_INITDB_DATABASE_PASSWORD: ${MONGO_INITDB_DATABASE_PASSWORD}
+      MONGO_INITDB_DATABASE: ${MONGO_INITDB_DATABASE}
+    networks:
+      - meteo-network
 
     
   backend:
@@ -69,9 +70,9 @@ services:
       - "3000:3000"
     depends_on:
       - kafka
-      # - mongodb
+      - mongodb
     networks:
-      - meteo-network  # Ensure backend is on the same network
+      - meteo-network
   
   frontend:
     container_name: frontend-container
@@ -79,14 +80,11 @@ services:
       context: ./frontend
     ports:
       - "80:5173"
-    environment:
-      # VITE_BACKEND_URL: http://backend-container:3000  # Point to the backend container using service name
-      VITE_BACKEND_URL: http://localhost:3000 # this is currently working y
     depends_on:
       - backend
     networks:
-      - meteo-network  # Ensure frontend is on the same network
+      - meteo-network
 
 networks:
   meteo-network:
-    name: meteo-network  # Define the network for all services to use
+    name: meteo-network

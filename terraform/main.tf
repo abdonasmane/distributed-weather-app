@@ -10,7 +10,7 @@ resource "google_compute_firewall" "meteo_firewall" {
 
   allow {
     protocol = "tcp"
-    ports    = ["22", "80"]
+    ports    = ["22", "80", "1337"]
   }
 
   source_ranges = ["0.0.0.0/0"]
