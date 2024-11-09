@@ -15,8 +15,25 @@ cleanupAuto:
     - gcloud config set project meteo-app-imag
   script:
     # ADD ALL GCP INSTANCES HERE !!!!!
-    - gcloud compute firewall-rules delete meteo-firewall --quiet
-    - gcloud compute instances delete meteo-instance --zone=us-central1-a --quiet
+    # Delete firewall rules
+    - gcloud compute firewall-rules delete allow-external-ssh-all --quiet &
+    - gcloud compute firewall-rules delete backend-to-db-and-kafka --quiet &
+    - gcloud compute firewall-rules delete weather-fetch-to-kafka --quiet &
+    - gcloud compute firewall-rules delete frontend-to-backend --quiet &
+    - gcloud compute firewall-rules delete allow-http-to-frontend --quiet &
+    - gcloud compute firewall-rules delete allow-http-to-backend --quiet &
+    - wait
+
+    # Delete instances
+    - gcloud compute instances delete kafka-instance --zone=us-central1-a --quiet &
+    - gcloud compute instances delete weather-fetch-instance --zone=us-central1-a --quiet &
+    - gcloud compute instances delete mongodb-instance --zone=us-central1-a --quiet &
+    - gcloud compute instances delete backend-instance --zone=us-central1-a --quiet &
+    - gcloud compute instances delete frontend-instance --zone=us-central1-a --quiet &
+    - wait
+
+    # Delete the network
+    - gcloud compute networks delete meteo-network --quiet
 
 deploy:
   stage: deploy
@@ -37,21 +54,77 @@ deploy:
     - cd $CI_PROJECT_DIR/terraform
     - terraform init
     - terraform apply -var="gcp_pub_ssh_key=$GCP_PUB_SSH_KEY" -auto-approve
-    - export INSTANCE_IP=$(terraform output -raw instance_public_ip)
-    - until nc -z $INSTANCE_IP 22 2>/dev/null; do
+
+    # Export public and private IPs from Terraform outputs
+    - export FRONTEND_PUBLIC_IP=$(terraform output -raw frontend_public_ip)
+    - export FRONTEND_PRIVATE_IP=$(terraform output -raw frontend_private_ip)
+    - export BACKEND_PUBLIC_IP=$(terraform output -raw backend_public_ip)
+    - export BACKEND_PRIVATE_IP=$(terraform output -raw backend_private_ip)
+    - export MONGODB_PUBLIC_IP=$(terraform output -raw mongodb_public_ip)
+    - export MONGODB_PRIVATE_IP=$(terraform output -raw mongodb_private_ip)
+    - export KAFKA_PUBLIC_IP=$(terraform output -raw kafka_public_ip)
+    - export KAFKA_PRIVATE_IP=$(terraform output -raw kafka_private_ip)
+    - export WEATHER_FETCH_PUBLIC_IP=$(terraform output -raw weather_fetch_public_ip)
+    - export WEATHER_FETCH_PRIVATE_IP=$(terraform output -raw weather_fetch_private_ip)
+
+    - until nc -z $FRONTEND_PUBLIC_IP 22 2>/dev/null; do
+        echo "Waiting for SSH to become available...";
+        sleep 5;
+      done
+    - until nc -z $BACKEND_PUBLIC_IP 22 2>/dev/null; do
+        echo "Waiting for SSH to become available...";
+        sleep 5;
+      done
+    - until nc -z $MONGODB_PUBLIC_IP 22 2>/dev/null; do
+        echo "Waiting for SSH to become available...";
+        sleep 5;
+      done
+    - until nc -z $KAFKA_PUBLIC_IP 22 2>/dev/null; do
+        echo "Waiting for SSH to become available...";
+        sleep 5;
+      done
+    - until nc -z $WEATHER_FETCH_PUBLIC_IP 22 2>/dev/null; do
         echo "Waiting for SSH to become available...";
         sleep 5;
       done
     # update some env variables
     - cd $CI_PROJECT_DIR
-    - echo "OPENWEATHER_API_KEY=$OPENWEATHER_API_KEY" > weather-fetch-server/.env
-    - echo "VITE_BACKEND_INSTANCE_IP=$INSTANCE_IP" > frontend/meteo-frontend/.env
-    - echo -e "MONGO_INITDB_ROOT_USERNAME=$MONGO_INITDB_ROOT_USERNAME\nMONGO_INITDB_ROOT_PASSWORD=$MONGO_INITDB_ROOT_PASSWORD\nMONGO_INITDB_DATABASE_USER=$MONGO_INITDB_DATABASE_USER\nMONGO_INITDB_DATABASE_PASSWORD=$MONGO_INITDB_DATABASE_PASSWORD\nMONGO_INITDB_DATABASE=$MONGO_INITDB_DATABASE" > db/.env
+    # setting .env for kafka
+    - echo "INSTANCE_IP=$KAFKA_PRIVATE_IP" > kafka_zookeeper/.env
+    # setting .env for weather-fetch
+    - echo "OPENWEATHER_API_KEY=$OPENWEATHER_API_KEY" > weather-fetch-server/meteo-weather-fetch/.env
+    - echo "KAFKA_IP=$KAFKA_PRIVATE_IP" >> weather-fetch-server/meteo-weather-fetch/.env
+    # setting .env for backend
+    - echo "KAFKA_IP=$KAFKA_PRIVATE_IP" >> backend/meteo-backend/.env
+    # setting .env for frontend
+    - echo "VITE_BACKEND_INSTANCE_IP=$BACKEND_PUBLIC_IP" > frontend/meteo-frontend/.env
+    # setting .env for mongodb
+    - echo -e "MONGO_INITDB_ROOT_USERNAME=$MONGO_INITDB_ROOT_USERNAME\nMONGO_INITDB_ROOT_PASSWORD=$MONGO_INITDB_ROOT_PASSWORD\nMONGO_INITDB_DATABASE_USER=$MONGO_INITDB_DATABASE_USER\nMONGO_INITDB_DATABASE_PASSWORD=$MONGO_INITDB_DATABASE_PASSWORD\nMONGO_INITDB_DATABASE=$MONGO_INITDB_DATABASE" > mongodb/.env
     # compress project
-    - tar -czvf ~/meteo.tar.gz -C $CI_PROJECT_DIR .
+    - mkdir -p ~/compressed
+    - tar -czf ~/compressed/frontend.tar.gz -C $CI_PROJECT_DIR/frontend .
+    - tar -czf ~/compressed/backend.tar.gz -C $CI_PROJECT_DIR/backend .
+    - tar -czf ~/compressed/mongodb.tar.gz -C $CI_PROJECT_DIR/mongodb .
+    - tar -czf ~/compressed/weather_fetch.tar.gz -C $CI_PROJECT_DIR/weather-fetch-server .
+    - tar -czf ~/compressed/kafka_zookeeper.tar.gz -C $CI_PROJECT_DIR/kafka_zookeeper .
+    # start ansible config on machines
     - cd $CI_PROJECT_DIR/ansible
-    - sed -i "s/IP_ADDRESS/$INSTANCE_IP/g" inventory.ini
-    - ansible-playbook -i inventory.ini playbook.yml
+    - sed -i "s/FRONTEND_IP/$FRONTEND_PUBLIC_IP/g" inventory.ini
+    - sed -i "s/BACKEND_IP/$BACKEND_PUBLIC_IP/g" inventory.ini
+    - sed -i "s/MONGODB_IP/$MONGODB_PUBLIC_IP/g" inventory.ini
+    - sed -i "s/KAFKA_ZOOKEEPER_IP/$KAFKA_PUBLIC_IP/g" inventory.ini
+    - sed -i "s/WEATHER_FETCH_IP/$WEATHER_FETCH_PUBLIC_IP/g" inventory.ini
+
+    # Run playbooks (order must be respected)
+    - ansible-playbook -i inventory.ini playbooks/kafka_zookeeper.yml
+    - sleep 30
+    - ansible-playbook -i inventory.ini playbooks/mongodb.yml
+    - sleep 30
+    - ansible-playbook -i inventory.ini playbooks/weather_fetch.yml
+    - sleep 30
+    - ansible-playbook -i inventory.ini playbooks/backend.yml
+    - sleep 30
+    - ansible-playbook -i inventory.ini playbooks/frontend.yml
 
 cleanupManuel:
   stage: cleanupManuel
@@ -66,5 +139,22 @@ cleanupManuel:
     - gcloud config set project meteo-app-imag
   script:
     # ADD ALL GCP INSTANCES HERE !!!!!
-    - gcloud compute firewall-rules delete meteo-firewall --quiet
-    - gcloud compute instances delete meteo-instance --zone=us-central1-a --quiet
+    # Delete firewall rules
+    - gcloud compute firewall-rules delete allow-external-ssh-all --quiet &
+    - gcloud compute firewall-rules delete backend-to-db-and-kafka --quiet &
+    - gcloud compute firewall-rules delete weather-fetch-to-kafka --quiet &
+    - gcloud compute firewall-rules delete frontend-to-backend --quiet &
+    - gcloud compute firewall-rules delete allow-http-to-frontend --quiet &
+    - gcloud compute firewall-rules delete allow-http-to-backend --quiet &
+    - wait
+
+    # Delete instances
+    - gcloud compute instances delete kafka-instance --zone=us-central1-a --quiet &
+    - gcloud compute instances delete weather-fetch-instance --zone=us-central1-a --quiet &
+    - gcloud compute instances delete mongodb-instance --zone=us-central1-a --quiet &
+    - gcloud compute instances delete backend-instance --zone=us-central1-a --quiet &
+    - gcloud compute instances delete frontend-instance --zone=us-central1-a --quiet &
+    - wait
+
+    # Delete the network
+    - gcloud compute networks delete meteo-network --quiet

@@ -1,8 +1,15 @@
 const { Kafka } = require('kafkajs');
+require('dotenv').config();
 
+const kafka_ip = process.env.KAFKA_IP;
+if (!kafka_ip) {
+    console.error('KAFKA_IP is not defined in the .env file!');
+    process.exit(1);
+}
+console.log('Kafka IP:', kafka_ip);
 const kafka = new Kafka({
     clientId: 'weather-app-consumer',
-    brokers: ['kafka-container:9092']
+    brokers: [kafka_ip+':9092']
 });
 
 const consumer = kafka.consumer({ groupId: 'weather-group' });

@@ -1,0 +1,69 @@
+- hosts: backend
+  become: true
+  vars:
+    ansible_ssh_common_args: '-o StrictHostKeyChecking=no'
+  tasks:
+    
+    - name: Update system packages
+      apt:
+        update_cache: yes
+
+    - name: Install Docker
+      apt:
+        name: docker.io
+        state: present
+        update_cache: yes
+
+    - name: Start Docker service
+      service:
+        name: docker
+        state: started
+        enabled: true
+
+    - block:
+
+      - name: Copy application directory to remote instance
+        copy:
+          src: ~/compressed/backend.tar.gz
+          dest: /home/{{ ansible_user }}
+          owner: "{{ ansible_user }}"
+          group: "{{ ansible_user }}"
+          mode: '0755'
+    
+      - name: Ensure the application directory exists on remote instance
+        file:
+          path: /home/{{ ansible_user }}/backend/
+          state: directory
+          owner: "{{ ansible_user }}"
+          group: "{{ ansible_user }}"
+          mode: '0755'
+      
+      - name: Extract application directory on remote instance
+        unarchive:
+          src: /home/{{ ansible_user }}/backend.tar.gz
+          dest: /home/{{ ansible_user }}/backend/
+          remote_src: yes
+      
+      rescue:
+        - name: Revert changes if the block fails
+          file:
+            path: /home/{{ ansible_user }}/backend/
+            state: absent
+
+    - name: Remove backend.tar.gz file if it exists
+      file:
+        path: /home/{{ ansible_user }}/backend.tar.gz
+        state: absent
+
+    - name: Build Docker image for backend
+      command: docker build -t meteo-backend:latest .
+      args:
+        chdir: /home/{{ ansible_user }}/backend
+
+    - name: Run backend Docker container
+      command: docker run -d --name meteo-backend -p 3000:3000 meteo-backend:latest
+      args:
+        chdir: /home/{{ ansible_user }}/backend
+
+    - name: Enable container restart policy
+      command: docker update --restart unless-stopped meteo-backend

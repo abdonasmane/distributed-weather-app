@@ -1,4 +1,4 @@
-- hosts: meteo_servers
+- hosts: kafka_zookeeper
   become: true
   vars:
     ansible_ssh_common_args: '-o StrictHostKeyChecking=no'
@@ -43,18 +43,17 @@
 
     - block:
 
-      # Copy the entire directory containing Docker Compose and Dockerfiles
       - name: Copy application directory to remote instance
         copy:
-          src: ~/meteo.tar.gz  # Adjust the source path based on where the directory is located
-          dest: /home/{{ ansible_user }}  # Destination path on the remote machine
+          src: ~/compressed/kafka_zookeeper.tar.gz
+          dest: /home/{{ ansible_user }}
           owner: "{{ ansible_user }}"
           group: "{{ ansible_user }}"
           mode: '0755'
     
       - name: Ensure the application directory exists on remote instance
         file:
-          path: /home/{{ ansible_user }}/meteo/
+          path: /home/{{ ansible_user }}/kafka_zookeeper/
           state: directory
           owner: "{{ ansible_user }}"
           group: "{{ ansible_user }}"
@@ -62,29 +61,23 @@
       
       - name: Extract application directory on remote instance
         unarchive:
-          src: /home/{{ ansible_user }}/meteo.tar.gz
-          dest: /home/{{ ansible_user }}/meteo/
-          remote_src: yes  # Indicates that the archive is already on the remote machine
+          src: /home/{{ ansible_user }}/kafka_zookeeper.tar.gz
+          dest: /home/{{ ansible_user }}/kafka_zookeeper/
+          remote_src: yes
       
       rescue:
         - name: Revert changes if the block fails
           file:
-            path: /home/{{ ansible_user }}/meteo/
-            state: absent  # This removes the directory and its contents
+            path: /home/{{ ansible_user }}/kafka_zookeeper/
+            state: absent
 
-    - name: Remove meteo.tar.gz file if it exists
+    - name: Remove kafka_zookeeper.tar.gz file if it exists
       file:
-        path: /home/{{ ansible_user }}/meteo.tar.gz
-        state: absent  # This removes the file if it exists
+        path: /home/{{ ansible_user }}/kafka_zookeeper.tar.gz
+        state: absent
 
     # Run Docker Compose of the App
     - name: Run Docker Compose to build and start containers
       command: docker-compose up --build -d
       args:
-        chdir: /home/{{ ansible_user }}/meteo
-    
-    # Run Docker Compose for monitoring
-    - name: Run Docker Compose for monitoring
-      command: docker-compose up --build -d
-      args:
-        chdir: /home/{{ ansible_user }}/meteo/monitoring/docker
+        chdir: /home/{{ ansible_user }}/kafka_zookeeper

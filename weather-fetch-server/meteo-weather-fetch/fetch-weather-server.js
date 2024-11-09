@@ -2,14 +2,24 @@ const { Kafka } = require('kafkajs');
 const axios = require('axios');
 require('dotenv').config();
 
+const kafka_ip = process.env.KAFKA_IP;
+if (!kafka_ip) {
+    console.error('KAFKA_IP is not defined in the .env file!');
+    process.exit(1);
+}
+
 const kafka = new Kafka({
     clientId: 'weather-fetch-service',
-    brokers: ['kafka-container:9092']
+    brokers: [kafka_ip+':9092']
 });
 
 const consumer = kafka.consumer({ groupId: 'weather-fetch-group' });
 const producer = kafka.producer();
 const apiKey = process.env.OPENWEATHER_API_KEY;
+if (!apiKey) {
+    console.error('OPENWEATHER_API_KEY is not defined in the .env file!');
+    process.exit(1);
+}
 
 const fetchWeatherData = async (city) => {
     const apiUrl = `http://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
