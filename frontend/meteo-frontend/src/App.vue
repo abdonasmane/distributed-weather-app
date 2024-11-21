@@ -1,87 +1,139 @@
 <script setup>
-import { RouterLink, RouterView } from 'vue-router'
-import HelloWorld from './components/HelloWorld.vue'
+import { useRouter } from 'vue-router';
+import WeatherView from './views/WeatherView.vue'; // Weather view component
+
+// Navigation
+const router = useRouter();
+const goToRegister = () => router.push('/register');
+const goToLogin = () => router.push('/login');
 </script>
 
 <template>
-  <header>
-    <img alt="Vue logo" class="logo" src="@/assets/logo.svg" width="125" height="125" />
+  <div class="homepage">
+    <!-- Hero Section -->
+    <header class="hero">
+      <h1>Welcome to WeatherWatcher</h1>
+      <p>Your go-to platform for real-time weather updates!</p>
+    </header>
 
-    <div class="wrapper">
-      <HelloWorld msg="You did it!" />
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Weather Viewer -->
+      <section class="weather-section">
+        <h2>Check the Weather</h2>
+        <WeatherView />
+      </section>
 
-      <nav>
-        <RouterLink to="/">Home</RouterLink>
-        <RouterLink to="/about">About</RouterLink>
-        <RouterLink to="/weather">Weather</RouterLink>
-
-      </nav>
-    </div>
-  </header>
-
-  <RouterView />
+      <!-- Authentication Buttons -->
+      <section class="auth-section">
+        <h2>Join Us</h2>
+        <div class="auth-buttons">
+          <button @click="goToRegister" class="auth-button">Register</button>
+          <button @click="goToLogin" class="auth-button">Login</button>
+        </div>
+      </section>
+    </main>
+  </div>
 </template>
 
 <style scoped>
-header {
-  line-height: 1.5;
-  max-height: 100vh;
+/* General Styles */
+body {
+  margin: 0;
+  font-family: 'Arial', sans-serif;
+  background: linear-gradient(135deg, #2193b0, #6dd5ed); /* Gradient background */
+  color: #333;
 }
 
-.logo {
-  display: block;
-  margin: 0 auto 2rem;
-}
-
-nav {
-  width: 100%;
-  font-size: 12px;
+/* Hero Section */
+.hero {
   text-align: center;
-  margin-top: 2rem;
+  padding: 50px 20px;
+  color: white;
 }
 
-nav a.router-link-exact-active {
-  color: var(--color-text);
+.hero h1 {
+  font-size: 2.5rem;
+  margin-bottom: 10px;
 }
 
-nav a.router-link-exact-active:hover {
-  background-color: transparent;
+.hero p {
+  font-size: 1.2rem;
+  margin-top: 0;
 }
 
-nav a {
-  display: inline-block;
-  padding: 0 1rem;
-  border-left: 1px solid var(--color-border);
+/* Main Content */
+.main-content {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
 }
 
-nav a:first-of-type {
-  border: 0;
+/* Weather Section */
+.weather-section {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  text-align: center;
 }
 
-@media (min-width: 1024px) {
-  header {
-    display: flex;
-    place-items: center;
-    padding-right: calc(var(--section-gap) / 2);
+.weather-section h2 {
+  margin-bottom: 20px;
+  color: #007bff;
+}
+
+/* Authentication Section */
+.auth-section {
+  text-align: center;
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.auth-section h2 {
+  margin-bottom: 20px;
+}
+
+.auth-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.auth-button {
+  padding: 10px 20px;
+  font-size: 1rem;
+  font-weight: bold;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  background: linear-gradient(135deg, #007bff, #0056b3);
+  color: white;
+  transition: background-color 0.3s, transform 0.2s;
+}
+
+.auth-button:hover {
+  background: linear-gradient(135deg, #0056b3, #003f7f);
+  transform: scale(1.05);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .hero h1 {
+    font-size: 2rem;
   }
 
-  .logo {
-    margin: 0 2rem 0 0;
+  .main-content {
+    padding: 10px;
   }
 
-  header .wrapper {
-    display: flex;
-    place-items: flex-start;
-    flex-wrap: wrap;
-  }
-
-  nav {
-    text-align: left;
-    margin-left: -1rem;
-    font-size: 1rem;
-
-    padding: 1rem 0;
-    margin-top: 1rem;
+  .auth-buttons {
+    flex-direction: column;
   }
 }
 </style>

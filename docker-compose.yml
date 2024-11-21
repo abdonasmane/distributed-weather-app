@@ -47,18 +47,23 @@ services:
     depends_on:
       - kafka
 
-  # mongodb:
-  #   container_name: mongo-container
-  #   build:
-  #     context: ./db
-  #   ports:
-  #     - "27017:27017"
-  #   environment:
-  #     MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
-  #     MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
-  #     MONGO_INITDB_DATABASE_USER: ${MONGO_INITDB_DATABASE_USER}
-  #     MONGO_INITDB_DATABASE_PASSWORD: ${MONGO_INITDB_DATABASE_PASSWORD}
-  #     MONGO_INITDB_DATABASE: ${MONGO_INITDB_DATABASE}
+  mongodb:
+    container_name: mongo-container
+    build:
+      context: ./db
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+      MONGO_INITDB_DATABASE_USER: ${MONGO_INITDB_DATABASE_USER}
+      MONGO_INITDB_DATABASE_PASSWORD: ${MONGO_INITDB_DATABASE_PASSWORD}
+      MONGO_INITDB_DATABASE: ${MONGO_INITDB_DATABASE}
+    volumes:
+      - mongo-data:/data/db  # Store MongoDB data persistently
+    networks:
+      - meteo-network
+
 
     
   backend:
@@ -69,7 +74,12 @@ services:
       - "3000:3000"
     depends_on:
       - kafka
-      # - mongodb
+      - mongodb
+    environment:
+      MONGO_INITDB_DATABASE_USER: ${MONGO_INITDB_DATABASE_USER}
+      MONGO_INITDB_DATABASE_PASSWORD: ${MONGO_INITDB_DATABASE_PASSWORD}
+      MONGO_INITDB_DATABASE: ${MONGO_INITDB_DATABASE}
+      JWT_SECRET: ${JWT_SECRET}
     networks:
       - meteo-network  # Ensure backend is on the same network
   
@@ -80,8 +90,7 @@ services:
     ports:
       - "80:5173"
     environment:
-      # VITE_BACKEND_URL: http://backend-container:3000  # Point to the backend container using service name
-      VITE_BACKEND_URL: http://localhost:3000 # this is currently working y
+      VITE_BACKEND_URL: http://backend-container:3000 
     depends_on:
       - backend
     networks:
@@ -90,3 +99,7 @@ services:
 networks:
   meteo-network:
     name: meteo-network  # Define the network for all services to use
+
+# This will persist the MongoDB data between container restarts.
+volumes:
+  mongo-data:

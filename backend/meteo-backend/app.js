@@ -6,10 +6,13 @@ var logger = require('morgan');
 require('dotenv').config();
 const cors = require('cors');
 
+// Set up the db
+const db = require('./models/db');
+
 
 var indexRouter = require('./routes/index');
-var usersRouter = require('./routes/users');
-var weatherRouter = require('./routes/weather');
+var usersRouter = require('./routes/usersRoutes');
+var weatherRouter = require('./routes/weatherRoutes');
 
 var app = express();
 
@@ -30,8 +33,7 @@ app.use(cors());
 
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
-app.get('/weather', weatherRouter);
-app.post('/weather', weatherRouter);
+app.use('/weather', weatherRouter);
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, '../../frontend/meteo-frontend/index.html'));
 });
