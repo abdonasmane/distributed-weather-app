@@ -15,6 +15,12 @@ var usersRouter = require('./routes/usersRoutes');
 var weatherRouter = require('./routes/weatherRoutes');
 
 var app = express();
+const corsOptions = {
+  origin: process.env.FRONTEND_URL, // Adjust to your frontend's origin
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'], // Allowed methods
+  allowedHeaders: ['Content-Type'], // Headers allowed in requests
+  credentials: true, // Allow cookies or Authorization headers
+};
 
 // view engine setup
 app.set('views', path.join(__dirname, 'views'));
@@ -29,7 +35,8 @@ app.use(express.urlencoded({ extended: true }));
 
 // Allow the server to access and serve all the frontend sattic files
 app.use(express.static(path.join(__dirname, '../../frontend/meteo-frontend')));
-app.use(cors());
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions)); // Preflight requests
 
 app.use('/', indexRouter);
 app.use('/users', usersRouter);

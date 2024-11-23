@@ -20,14 +20,31 @@ export default {
     };
   },
   methods: {
-    submitRegister() {
-      // Simulate registration (you would replace this with an API call)
+    async submitRegister() {
       if (!this.username || !this.password || !this.confirmPassword) {
         alert('Please fill in all fields.');
-      } else if (this.password !== this.confirmPassword) {
+        return;
+      }
+
+      if (this.password !== this.confirmPassword) {
         alert('Passwords do not match.');
-      } else {
-        alert(`User ${this.username} registered successfully!`);
+        return;
+      }
+
+      try {
+        const response = await this.$http.post('/api/users/register', {
+          username: this.username,
+          password: this.password,
+        });
+
+        if (response.status === 201) {
+          alert('Registration successful! You can now log in.');
+        }
+      } catch (error) {
+        console.error('Registration error:', error);
+        alert(
+          error.response?.data?.message || 'An error occurred during registration.'
+        );
       }
     },
   },

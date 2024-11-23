@@ -48,6 +48,10 @@ export default {
   margin-top: 20px;
 }
 
+.weather-data {
+  color: black;
+}
+
 .search-bar {
   padding: 10px;
   width: calc(100% - 20px);

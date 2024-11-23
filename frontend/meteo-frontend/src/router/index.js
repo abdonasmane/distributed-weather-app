@@ -1,8 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import HomeView from '../views/HomeView.vue'
-
+import WeatherView from '../views/WeatherView.vue'; 
+import RegisterPage from '../views/RegisterView.vue'; 
+import LoginPage from '../views/LoginView.vue'; 
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
+  history: createWebHistory(),
   routes: [
     {
       path: '/weather',
@@ -10,19 +11,19 @@ const router = createRouter({
       // route level code-splitting
       // this generates a separate chunk (About.[hash].js) for this route
       // which is lazy-loaded when the route is visited.
-      component: () => import('../views/WeatherView.vue')
+      component: WeatherView
     },
     {
       path: '/login',
       name: 'login',
-      component: () => import('../views/LoginView.vue'), // Create the Login component
+      component: LoginPage
     },
     {
       path: '/register',
       name: 'register',
-      component: () => import('../views/RegisterView.vue'), // Create the Register component
+      component: RegisterPage
     },
   ]
 })
 
-export default router
+export default router;

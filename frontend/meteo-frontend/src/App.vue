@@ -34,6 +34,7 @@ const goToLogin = () => router.push('/login');
       </section>
     </main>
   </div>
+  <router-view />
 </template>
 
 <style scoped>
@@ -97,6 +98,7 @@ body {
 
 .auth-section h2 {
   margin-bottom: 20px;
+  color: #007bff;
 }
 
 .auth-buttons {

@@ -18,17 +18,34 @@ export default {
     };
   },
   methods: {
-    submitLogin() {
-      // Simulate login (you would replace this with an API call)
-      if (this.username && this.password) {
-        alert(`Welcome, ${this.username}!`);
-      } else {
+    async submitLogin() {
+      if (!this.username || !this.password) {
         alert('Please fill in both fields.');
+        return;
+      }
+
+      try {
+        const response = await this.$http.post('/api/users/login', {
+          username: this.username,
+          password: this.password,
+        });
+
+        if (response.status === 200) {
+          alert(`Welcome, ${this.username}!`);
+          // Optional: Redirect or perform another action on successful login
+          // this.$router.push('/dashboard'); 
+        }
+      } catch (error) {
+        console.error('Login error:', error);
+        alert(
+          error.response?.data?.message || 'An error occurred during login.'
+        );
       }
     },
   },
 };
 </script>
+
 
 <style scoped>
 .auth-view {
