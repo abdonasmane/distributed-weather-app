@@ -1,27 +1,38 @@
 <template>
-  <div class="weather-view">
-    <input v-model="city" placeholder="Enter a city name" class="search-bar" />
-    <button @click="getWeather" class="fetch-button">Get Weather</button>
-    <div v-if="weatherData && weatherData.success" class="weather-data">
-      <h3>Weather in {{ weatherData.data.city }}</h3>
-      <p>Temperature: {{ weatherData.data.temperature }}</p>
-      <p>Description: {{ weatherData.data.description }}</p>
-      <p>Humidity: {{ weatherData.data.humidity }}</p>
-      <p>Pressure: {{ weatherData.data.pressure }}</p>
-      <p>Wind Speed: {{ weatherData.data.wind_speed }}</p>
+  <div v-if="weatherData && weatherData.success" class="weather-display">
+    <h2>{{ weatherData.data.city }}</h2>
+    <div class="weather-details">
+      <div class="weather-info">
+        <p>🌡️ Temperature: <span>{{ weatherData.data.temperature }}</span></p>
+        <p>💧 Humidity: <span>{{ weatherData.data.humidity }}</span></p>
+        <p>📊 Pressure: <span>{{ weatherData.data.pressure }}</span></p>
+        <p>💨 Wind Speed: <span>{{ weatherData.data.wind_speed }}</span></p>
+      </div>
+      <div class="weather-icon">
+        <img
+          :src="getWeatherIcon(weatherData.data.icon)"
+          :alt="weatherData.data.description"
+        />
+        <p>{{ weatherData.data.description }}</p>
+      </div>
     </div>
-    <div v-else-if="weatherData && !weatherData.success" class="error-message">
-      <p>{{ weatherData.message }}</p>
-    </div>
+  </div>
+
+  <!-- Message d'erreur -->
+  <div v-else-if="weatherData && !weatherData.success" class="error-message">
+    {{ weatherData.message }}
   </div>
 </template>
 
 <script>
 export default {
+  props: {
+    city: String
+  },
   data() {
     return {
-      city: '',
-      weatherData: null // Holds the entire JSON response
+      city: this.city,  // Initialise avec la ville passée en prop
+      weatherData: null, // Stocke les données météo
     };
   },
   methods: {
@@ -33,58 +44,75 @@ export default {
         console.error('There was an error:', error);
         this.weatherData = { success: false, message: 'Failed to retrieve data' };
       }
+    },
+    getWeatherIcon(icon) {
+      return `https://openweathermap.org/img/wn/${icon}@2x.png`;
+    },
+  },
+  watch: {
+    city(newCity) {
+      this.weatherData = null;
+      if (newCity) {
+        this.getWeather();
+      }
+    }
+  },
+  mounted() {
+    if (this.city) {
+      this.getWeather();
     }
   }
-}
+};
 </script>
 
 <style scoped>
-.weather-view {
-  text-align: center;
-  background: white;
-  padding: 20px;
+/* Weather Display */
+.weather-display {
+  background: linear-gradient(to bottom, #4facfe, #00f2fe);
   border-radius: 8px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-  margin-top: 20px;
+  padding: 2rem;
+  max-width: 600px;
+  margin: 0 auto;
+  box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.2);
 }
 
-.weather-data {
-  color: black;
+.weather-display h2 {
+  font-size: 2rem;
+  margin-bottom: 1rem;
 }
 
-.search-bar {
-  padding: 10px;
-  width: calc(100% - 20px);
+.weather-details {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+}
+
+.weather-info p {
   font-size: 1rem;
-  border: 1px solid #ccc;
-  border-radius: 4px;
+  margin: 0.5rem 0;
 }
 
-.fetch-button {
-  margin-top: 10px;
-  padding: 10px 20px;
-  font-size: 1rem;
-  background: linear-gradient(135deg, #007bff, #0056b3);
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: background-color 0.3s, transform 0.2s;
+.weather-info span {
+  font-weight: bold;
 }
 
-.fetch-button:hover {
-  background: linear-gradient(135deg, #0056b3, #003f7f);
-  transform: scale(1.05);
+.weather-icon img {
+  width: 100px;
 }
 
-.weather-data {
-  margin-top: 20px;
-  padding: 10px;
-  border-top: 1px solid #ddd;
+.weather-icon p {
+  margin-top: 0.5rem;
+  font-size: 1.1rem;
 }
 
+/* Message d'erreur */
 .error-message {
+  background: rgba(255, 0, 0, 0.1);
   color: red;
-  margin-top: 10px;
+  padding: 1rem;
+  border-radius: 8px;
+  max-width: 400px;
+  margin: 2rem auto;
 }
 </style>

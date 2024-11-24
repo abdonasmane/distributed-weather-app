@@ -20,7 +20,9 @@ const fetchWeatherData = async (city) => {
         description: response.data.weather[0].description,
         humidity: response.data.main.humidity + '%',
         pressure: response.data.main.pressure + ' hPa',
-        wind_speed: response.data.wind.speed + ' m/s'
+        wind_speed: response.data.wind.speed + ' m/s',
+        icon: response.data.weather[0].icon
+
     };
 };
 

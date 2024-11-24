@@ -1,141 +1,169 @@
 <script setup>
-import { useRouter } from 'vue-router';
-import WeatherView from './views/WeatherView.vue'; // Weather view component
+import { ref } from 'vue'
+import Login from './components/Login.vue'
+import Signup from './components/Signup.vue'
+import WeatherView from './views/WeatherView.vue'
 
-// Navigation
-const router = useRouter();
-const goToRegister = () => router.push('/register');
-const goToLogin = () => router.push('/login');
+const showLoginModal = ref(false)
+const showSignupModal = ref(false)
+
+const city = ref('') // Contient la valeur saisie dans le champ
+const selectedCity = ref('') // La ville à afficher dans WeatherView
+const showWeather = ref(false)
+
+const getWeather = () => {
+  if (city.value) {
+    selectedCity.value = city.value // Mise à jour de la ville sélectionnée
+    showWeather.value = true
+  }
+}
+
+const closeModal = () => {
+  showLoginModal.value = false
+  showSignupModal.value = false
+}
 </script>
 
 <template>
-  <div class="homepage">
-    <!-- Hero Section -->
-    <header class="hero">
-      <h1>Welcome to WeatherWatcher</h1>
-      <p>Your go-to platform for real-time weather updates!</p>
-    </header>
+  <div>
+    <div class="top-right-links">
+      <button @click="showLoginModal = true" class="link">Log In</button>
+      <button @click="showSignupModal = true" class="link">Sign Up</button>
+    </div>
 
-    <!-- Main Content -->
-    <main class="main-content">
-      <!-- Weather Viewer -->
-      <section class="weather-section">
-        <h2>Check the Weather</h2>
-        <WeatherView />
-      </section>
+    <Login v-if="showLoginModal" @close="closeModal" />
+    <Signup v-if="showSignupModal" @close="closeModal" />
 
-      <!-- Authentication Buttons -->
-      <section class="auth-section">
-        <h2>Join Us</h2>
-        <div class="auth-buttons">
-          <button @click="goToRegister" class="auth-button">Register</button>
-          <button @click="goToLogin" class="auth-button">Login</button>
-        </div>
-      </section>
-    </main>
+    <div class="weather-header">
+      <h1 class="weather-title">🌤️ Weather Stream</h1>
+      <div class="search-bar">
+        <input v-model="city" type="text" class="search-input" placeholder="Enter a city..." />
+        <button class="get-weather" @click="getWeather">Get Weather</button>
+      </div>
+    </div>
+
+    <div v-if="showWeather">
+      <WeatherView :city="selectedCity" />
+    </div>
   </div>
-  <router-view />
 </template>
 
 <style scoped>
-/* General Styles */
-body {
-  margin: 0;
-  font-family: 'Arial', sans-serif;
-  background: linear-gradient(135deg, #2193b0, #6dd5ed); /* Gradient background */
+/* Liens en haut à droite */
+.top-right-links {
+  position: absolute;
+  top: 10px;
+  right: 20px;
+  display: flex;
+  gap: 10px;
+}
+
+.link {
+  text-decoration: none;
+  color: #007bff;
+  font-weight: bold;
+}
+
+.link:hover {
+  color: #0056b3;
+  text-decoration: underline;
+}
+
+/* Titre principal et champ de recherche */
+.weather-header {
+  text-align: center;
+  margin-top: 50px; /* Espace réduit en haut pour rapprocher les éléments */
+}
+
+.weather-title {
+  font-size: 2.5rem;
   color: #333;
 }
 
-/* Hero Section */
-.hero {
-  text-align: center;
-  padding: 50px 20px;
+/* Recherche et bouton Get Weather */
+.search-bar {
+  margin-top: 10px;
+}
+
+.search-input {
+  padding: 10px;
+  width: 300px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+.get-weather {
+  padding: 10px;
+  margin-left: 5px;
+  border: none;
+  background-color: #007bff;
   color: white;
+  border-radius: 5px;
+  cursor: pointer;
 }
 
-.hero h1 {
-  font-size: 2.5rem;
-  margin-bottom: 10px;
+.get-weather:hover {
+  background-color: #0056b3;
 }
 
-.hero p {
-  font-size: 1.2rem;
-  margin-top: 0;
-}
-
-/* Main Content */
-.main-content {
-  max-width: 900px;
-  margin: 0 auto;
+/* Contenu principal */
+.content {
   padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 30px;
-}
-
-/* Weather Section */
-.weather-section {
-  background: white;
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
   text-align: center;
-}
-
-.weather-section h2 {
-  margin-bottom: 20px;
-  color: #007bff;
-}
-
-/* Authentication Section */
-.auth-section {
-  text-align: center;
-  background: white;
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-}
-
-.auth-section h2 {
-  margin-bottom: 20px;
-  color: #007bff;
-}
-
-.auth-buttons {
+  background-color: #f4f4f9; /* Fond clair pour la section météo */
+  min-height: 100vh; /* Remplit toute la hauteur de la page */
   display: flex;
   justify-content: center;
-  gap: 20px;
+  align-items: flex-start; /* Aligner les éléments en haut */
 }
 
-.auth-button {
-  padding: 10px 20px;
-  font-size: 1rem;
-  font-weight: bold;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  background: linear-gradient(135deg, #007bff, #0056b3);
+.weather-info {
+  margin-top: 20px;
+  background-color: #333;
   color: white;
-  transition: background-color 0.3s, transform 0.2s;
+  padding: 20px;
+  border-radius: 10px;
+  max-width: 400px;
+  margin: 0 auto;
 }
 
-.auth-button:hover {
-  background: linear-gradient(135deg, #0056b3, #003f7f);
-  transform: scale(1.05);
+.weather-details {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
-/* Responsive Design */
-@media (max-width: 768px) {
-  .hero h1 {
-    font-size: 2rem;
-  }
+.weather-stats {
+  text-align: right;
+}
 
-  .main-content {
-    padding: 10px;
-  }
+/* Modale styles */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
 
-  .auth-buttons {
-    flex-direction: column;
-  }
+.modal-content {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  width: 300px;
+}
+
+.close-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: red;
+  color: white;
+  border: none;
+  cursor: pointer;
 }
 </style>
