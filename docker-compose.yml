@@ -97,6 +97,26 @@ services:
     networks:
       - meteo-network  # Ensure frontend is on the same network
 
+  collect-server:
+    container_name: collect-server-container
+    build:
+      context: ./collect-server
+    depends_on:
+      - mongodb
+      - kafka
+    networks:
+      - meteo-network 
+
+  alert-server:
+    container_name: alert-server-container
+    build:
+      context: ./alert-server
+    depends_on:
+      - kafka
+      - mongodb
+      - collect-server
+    networks:
+      - meteo-network 
 networks:
   meteo-network:
     name: meteo-network  # Define the network for all services to use
