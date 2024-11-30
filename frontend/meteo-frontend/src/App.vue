@@ -3,13 +3,18 @@ import { ref } from 'vue'
 import Login from './components/Login.vue'
 import Signup from './components/Signup.vue'
 import WeatherView from './views/WeatherView.vue'
+import { useAuth } from './components/useAuth'
+import Preferences from './components/Preferences.vue'
 
 const showLoginModal = ref(false)
 const showSignupModal = ref(false)
+const showFavorites = ref(false)
 
 const city = ref('') // Contient la valeur saisie dans le champ
 const selectedCity = ref('') // La ville à afficher dans WeatherView
 const showWeather = ref(false)
+
+const { isAuthenticated, logout } = useAuth()
 
 const getWeather = () => {
   if (city.value) {
@@ -21,14 +26,22 @@ const getWeather = () => {
 const closeModal = () => {
   showLoginModal.value = false
   showSignupModal.value = false
+  showFavorites.value = false
+
+}
+
+const closeFavoritesModal = () => {
+  showFavorites.value = false
 }
 </script>
 
 <template>
-  <div>
+  <div class="app-container">
     <div class="top-right-links">
-      <button @click="showLoginModal = true" class="link">Log In</button>
-      <button @click="showSignupModal = true" class="link">Sign Up</button>
+      <button v-if="!isAuthenticated" @click="showLoginModal = true" class="link">Log In</button>
+      <button v-if="!isAuthenticated" @click="showSignupModal = true" class="link">Sign Up</button>
+      <button v-if="isAuthenticated" @click="showFavorites = true" class="link">Favorite Cities</button>
+      <button v-if="isAuthenticated" @click="logout" class="link">Log Out</button>
     </div>
 
     <Login v-if="showLoginModal" @close="closeModal" />
@@ -40,16 +53,38 @@ const closeModal = () => {
         <input v-model="city" type="text" class="search-input" placeholder="Enter a city..." />
         <button class="get-weather" @click="getWeather">Get Weather</button>
       </div>
+
+      <div v-if="showWeather">
+        <WeatherView :city="selectedCity" />
+      </div>
     </div>
 
-    <div v-if="showWeather">
-      <WeatherView :city="selectedCity" />
-    </div>
+    <Preferences v-if="isAuthenticated && showFavorites" 
+             :closeModal="closeFavoritesModal" 
+             :showFavorites="showFavorites" />  
   </div>
 </template>
 
 <style scoped>
-/* Liens en haut à droite */
+/* Full-screen background with gradient */
+.app-container {
+  position: fixed; /* Ensures the container covers the entire screen */
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: url('meteo.jpg') no-repeat center center fixed; /* Path to the image in the public directory */
+  background-size: cover; /* Ensure the background covers the entire screen */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  font-family: 'Arial', sans-serif;
+  color: #fff;
+  margin: 0;
+}
+
+/* Links for login and signup at the top-right */
 .top-right-links {
   position: absolute;
   top: 10px;
@@ -69,75 +104,61 @@ const closeModal = () => {
   text-decoration: underline;
 }
 
-/* Titre principal et champ de recherche */
+/* Weather Header with centered title and search bar */
 .weather-header {
   text-align: center;
-  margin-top: 50px; /* Espace réduit en haut pour rapprocher les éléments */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
 }
 
 .weather-title {
-  font-size: 2.5rem;
-  color: #333;
+  font-size: 3rem;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
 }
 
-/* Recherche et bouton Get Weather */
 .search-bar {
-  margin-top: 10px;
+  margin-top: 20px;
+  display: flex;
+  justify-content: center; /* Center search bar horizontally */
+  align-items: center;
 }
 
 .search-input {
-  padding: 10px;
+  padding: 12px;
   width: 300px;
+  border-radius: 25px;
   border: 1px solid #ccc;
-  border-radius: 5px;
+  margin-right: 10px;
+  font-size: 1.1rem;
+  transition: 0.3s ease;
+}
+
+.search-input:focus {
+  outline: none;
+  box-shadow: 0 0 8px rgba(0, 123, 255, 0.6);
 }
 
 .get-weather {
-  padding: 10px;
-  margin-left: 5px;
-  border: none;
+  padding: 12px 20px;
   background-color: #007bff;
   color: white;
-  border-radius: 5px;
+  border: none;
+  border-radius: 25px;
+  font-size: 1rem;
   cursor: pointer;
+  transition: 0.3s ease;
 }
 
 .get-weather:hover {
   background-color: #0056b3;
+  transform: scale(1.1);
 }
 
-/* Contenu principal */
-.content {
-  padding: 20px;
-  text-align: center;
-  background-color: #f4f4f9; /* Fond clair pour la section météo */
-  min-height: 100vh; /* Remplit toute la hauteur de la page */
-  display: flex;
-  justify-content: center;
-  align-items: flex-start; /* Aligner les éléments en haut */
-}
-
-.weather-info {
-  margin-top: 20px;
-  background-color: #333;
-  color: white;
-  padding: 20px;
-  border-radius: 10px;
-  max-width: 400px;
-  margin: 0 auto;
-}
-
-.weather-details {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.weather-stats {
-  text-align: right;
-}
-
-/* Modale styles */
+/* Modal Styles */
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -155,15 +176,5 @@ const closeModal = () => {
   padding: 20px;
   border-radius: 10px;
   width: 300px;
-}
-
-.close-btn {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  background: red;
-  color: white;
-  border: none;
-  cursor: pointer;
 }
 </style>

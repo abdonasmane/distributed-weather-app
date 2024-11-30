@@ -71,8 +71,8 @@ export default {
   background: linear-gradient(to bottom, #4facfe, #00f2fe);
   border-radius: 8px;
   padding: 2rem;
-  max-width: 600px;
-  margin: 0 auto;
+  width: 420px; /* Match the width of the search bar + button */
+  margin: 2rem auto;
   box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.2);
 }
 
@@ -106,13 +106,14 @@ export default {
   font-size: 1.1rem;
 }
 
-/* Message d'erreur */
+/* Error Message */
 .error-message {
   background: rgba(255, 0, 0, 0.1);
   color: red;
   padding: 1rem;
   border-radius: 8px;
-  max-width: 400px;
+  max-width: 420px; /* Match the width of the weather display */
   margin: 2rem auto;
+  text-align: center;
 }
 </style>

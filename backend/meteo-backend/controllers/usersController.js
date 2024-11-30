@@ -29,8 +29,8 @@ const loginUser = async (req, res) => {
     const user = await User.findOne({ username });
     if (user && await user.comparePassword(password)) {
       const token = jwt.sign({ username }, process.env.JWT_SECRET, { expiresIn: '1h' });
-      console.log('token ', token);
-      res.send({ message: 'Login successful' });
+      console.log('Token:', token);
+      res.send({ message: 'Login successful', token }); // Include token in the response
     } else {
       res.status(400).send({ error: 'Invalid credentials' });
     }
@@ -56,16 +56,33 @@ const authenticate = (req, res, next) => {
   });
 };
 
+const getCities = async (req, res) => {
+  try {
+    const { username } = req.user; // Extracted from token
+    if (!username) {
+      return res.status(401).send({ error: 'User not authenticated' });
+    }
+
+    // Find the user in the database
+    const user = await User.findOne({ username });
+    if (!user) {
+      return res.status(404).send({ error: 'User not found' });
+    }
+
+    // Send the list of favorite cities
+    res.send({ favorites: user.favorites });
+  } catch (error) {
+    res.status(500).send({ error: 'Error fetching favorite cities' });
+  }
+};
+
+
 // Add favorite city
 const addFavoriteCity = async (req, res) => {
   try {
     const { username } = req.user; // Extracted from token
     const { city_name } = req.body;
 
-    // Check if the user is authorized 
-    if (username !== req.body.username) {
-      return res.status(403).send({ error: 'Cannot modify another user\'s account' });
-    }
 
     const user = await User.findOne({ username });
     if (user) {
@@ -89,9 +106,7 @@ const deleteFavoriteCity = async (req, res) => {
     const { username } = req.user; // Extracted from token
     const { city_name } = req.body;
 
-    if (username !== req.body.username) {
-      return res.status(403).send({ error: 'Cannot modify another user\'s account' });
-    }
+
 
     const user = await User.findOne({ username });
     if (user) {
@@ -106,4 +121,4 @@ const deleteFavoriteCity = async (req, res) => {
   }
 };
 
-module.exports = {addUser, loginUser, addFavoriteCity, deleteFavoriteCity, authenticate };
+module.exports = {addUser, loginUser, getCities,addFavoriteCity, deleteFavoriteCity, authenticate };
