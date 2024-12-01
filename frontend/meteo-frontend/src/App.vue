@@ -3,12 +3,14 @@ import { ref } from 'vue'
 import Login from './components/Login.vue'
 import Signup from './components/Signup.vue'
 import WeatherView from './views/WeatherView.vue'
+import NotificationColumn from './components/NotificationBar.vue'
 import { useAuth } from './components/useAuth'
 import Preferences from './components/Preferences.vue'
 
 const showLoginModal = ref(false)
 const showSignupModal = ref(false)
 const showFavorites = ref(false)
+const showNotifications = ref(false)
 
 const city = ref('') // Contient la valeur saisie dans le champ
 const selectedCity = ref('') // La ville à afficher dans WeatherView
@@ -27,22 +29,28 @@ const closeModal = () => {
   showLoginModal.value = false
   showSignupModal.value = false
   showFavorites.value = false
-
 }
 
 const closeFavoritesModal = () => {
   showFavorites.value = false
+}
+
+const closeNotifications = () => {
+  showNotifications.value = false
 }
 </script>
 
 <template>
   <div class="app-container">
     <div class="top-right-links">
-      <button v-if="!isAuthenticated" @click="showLoginModal = true" class="link">Log In</button>
-      <button v-if="!isAuthenticated" @click="showSignupModal = true" class="link">Sign Up</button>
+      <button v-if="isAuthenticated" @click="showNotifications = !showNotifications" class="link">Notifications</button>
       <button v-if="isAuthenticated" @click="showFavorites = true" class="link">Favorite Cities</button>
       <button v-if="isAuthenticated" @click="logout" class="link">Log Out</button>
+      <button v-if="!isAuthenticated" @click="showLoginModal = true" class="link">Log In</button>
+      <button v-if="!isAuthenticated" @click="showSignupModal = true" class="link">Sign Up</button>
     </div>
+
+    <NotificationColumn v-if="showNotifications" :closeColumn="closeNotifications" />
 
     <Login v-if="showLoginModal" @close="closeModal" />
     <Signup v-if="showSignupModal" @close="closeModal" />
@@ -59,9 +67,7 @@ const closeFavoritesModal = () => {
       </div>
     </div>
 
-    <Preferences v-if="isAuthenticated && showFavorites" 
-             :closeModal="closeFavoritesModal" 
-             :showFavorites="showFavorites" />  
+    <Preferences v-if="isAuthenticated && showFavorites" :closeModal="closeFavoritesModal" :showFavorites="showFavorites" />  
   </div>
 </template>
 
@@ -76,6 +82,7 @@ const closeFavoritesModal = () => {
   background: url('meteo.jpg') no-repeat center center fixed; /* Path to the image in the public directory */
   background-size: cover; /* Ensure the background covers the entire screen */
   display: flex;
+  flex-direction: column; /* Adjust to include the notification button */
   justify-content: center;
   align-items: center;
   height: 100vh;
@@ -87,7 +94,7 @@ const closeFavoritesModal = () => {
 /* Links for login and signup at the top-right */
 .top-right-links {
   position: absolute;
-  top: 10px;
+  top: 10px; /* Adjusted to not overlap with notification button */
   right: 20px;
   display: flex;
   gap: 10px;
@@ -111,6 +118,7 @@ const closeFavoritesModal = () => {
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  margin-top: 50px; /* Adjusted for notification button */
 }
 
 .weather-title {
@@ -158,23 +166,21 @@ const closeFavoritesModal = () => {
   transform: scale(1.1);
 }
 
-/* Modal Styles */
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  justify-content: center;
-  align-items: center;
+/* Notification Button */
+.notification-button {
+  position: absolute;
+  top: 10px;
+  right: 20px;
+  padding: 10px 20px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
 }
 
-.modal-content {
-  background: white;
-  padding: 20px;
-  border-radius: 10px;
-  width: 300px;
+.notification-button:hover {
+  background-color: #0056b3;
 }
 </style>
