@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import Login from './components/Login.vue'
 import Signup from './components/Signup.vue'
 import WeatherView from './views/WeatherView.vue'
@@ -16,12 +16,20 @@ const city = ref('') // Contient la valeur saisie dans le champ
 const selectedCity = ref('') // La ville à afficher dans WeatherView
 const showWeather = ref(false)
 
-const { isAuthenticated, logout } = useAuth()
+const { isAuthenticated, login, logout } = useAuth()
 
 const getWeather = () => {
   if (city.value) {
     selectedCity.value = city.value // Mise à jour de la ville sélectionnée
     showWeather.value = true
+  }
+}
+
+const checkToken = () => {
+  const token = localStorage.getItem('token');
+  if (token) {
+    // Assume token is valid and log the user in
+    login({ token });
   }
 }
 
@@ -38,6 +46,10 @@ const closeFavoritesModal = () => {
 const closeNotifications = () => {
   showNotifications.value = false
 }
+
+onMounted(() => {
+  checkToken();
+});
 </script>
 
 <template>
