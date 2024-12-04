@@ -19,6 +19,9 @@ mongosh "${MONGO_INITDB_DATABASE}" --eval "
     db.createUser({
         user: '${MONGO_INITDB_DATABASE_USER}',
         pwd: '${MONGO_INITDB_DATABASE_PASSWORD}',
-        roles: [{ role: 'readWrite', db: '${MONGO_INITDB_DATABASE}' }]
+        roles: [
+            { role: 'readWrite', db: '${MONGO_INITDB_DATABASE}' },
+            { role: 'clusterMonitor', db: 'admin' }
+        ]
     });
 "
