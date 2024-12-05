@@ -20,6 +20,7 @@ gcloud compute instances delete mongodb-instance --zone=us-central1-a --quiet &
 gcloud compute instances delete backend-instance --zone=us-central1-a --quiet &
 gcloud compute instances delete frontend-instance --zone=us-central1-a --quiet &
 gcloud compute instances delete monitoring-instance --zone=us-central1-a --quiet &
+gcloud compute instances delete collect-alert-server --zone=us-central1-a --quiet &
 wait
 
 # Delete the network
