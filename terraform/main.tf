@@ -24,7 +24,7 @@ resource "google_compute_firewall" "allow_external_ssh_all" {
   }
 
   source_ranges = ["0.0.0.0/0"]
-  target_tags   = ["frontend", "backend", "mongodb", "kafka", "weather-fetch", "monitoring"]
+  target_tags   = ["frontend", "backend", "mongodb", "kafka", "weather-fetch", "monitoring", "collect-alert"]
 }
 
 # Define instances with required services
@@ -145,6 +145,29 @@ resource "google_compute_instance" "frontend" {
 }
 
 # Monitoring Instance
+resource "google_compute_instance" "collect_alert_server" {
+  name         = "collect-alert-server"
+  machine_type = "e2-medium"
+  zone         = "us-central1-a"
+  tags         = ["collect-alert"]
+
+  boot_disk {
+    initialize_params {
+      image = "debian-cloud/debian-12"
+    }
+  }
+
+  network_interface {
+    network    = google_compute_network.meteo_network.name
+    access_config {}
+  }
+
+  metadata = {
+    ssh-keys = "debian:${var.gcp_pub_ssh_key}"
+  }
+}
+
+# Monitoring Instance
 resource "google_compute_instance" "monitoring" {
   name         = "monitoring-instance"
   machine_type = "e2-medium"
@@ -177,7 +200,7 @@ resource "google_compute_firewall" "backend_to_db_and_kafka" {
     ports    = ["27017", "9092"]
   }
 
-  source_tags = ["backend"]
+  source_tags = ["backend", "collect-alert"]
   target_tags = ["mongodb", "kafka"]
 }
 
@@ -339,4 +362,13 @@ output "monitoring_public_ip" {
 
 output "monitoring_private_ip" {
   value = google_compute_instance.monitoring.network_interface[0].network_ip
+}
+
+# Output public and private IPs for collect-alert instance
+output "collect_alert_public_ip" {
+  value = google_compute_instance.collect_alert_server.network_interface[0].access_config[0].nat_ip
+}
+
+output "collect_alert_private_ip" {
+  value = google_compute_instance.collect_alert_server.network_interface[0].network_ip
 }

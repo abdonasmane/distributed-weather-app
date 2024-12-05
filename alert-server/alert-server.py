@@ -8,11 +8,12 @@ from dotenv import load_dotenv
 
 load_dotenv()
 # Récupérer les valeurs des variables d'environnement
-mongo_user = os.getenv('MONGO_INITDB_DATABASE_USER')  
-mongo_password = os.getenv('MONGO_INITDB_DATABASE_PASSWORD')  
-mongo_host = os.getenv('MONGO_HOST', 'mongo-container')  
-mongo_port = os.getenv('MONGO_PORT', '27017')  
-mongo_db = os.getenv('MONGO_INITDB_DATABASE')  
+mongo_user = os.getenv('MONGO_INITDB_DATABASE_USER')
+mongo_password = os.getenv('MONGO_INITDB_DATABASE_PASSWORD')
+mongo_host = os.getenv('MONGODB_PRIVATE_IP')
+mongo_port = "27017"
+mongo_db = os.getenv('MONGO_INITDB_DATABASE')
+kafka_ip = os.getenv('KAFKA_IP')
 
 # Vérifier si les variables sont définies
 if not mongo_user or not mongo_password or not mongo_host or not mongo_port or not mongo_db:
@@ -28,7 +29,7 @@ mongo_uri = f"mongodb://{encoded_user}:{encoded_password}@{mongo_host}:{mongo_po
 
 def alert_users():
     consumer = KafkaConsumer('weather_data', 
-                             bootstrap_servers=['kafka-container:9092'],
+                             bootstrap_servers=[f"{kafka_ip}:9092"],
                              value_deserializer=lambda x: json.loads(x.decode('utf-8')),
                              auto_offset_reset='earliest',
                              enable_auto_commit=True,

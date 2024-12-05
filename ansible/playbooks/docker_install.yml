@@ -1,4 +1,4 @@
-- hosts: kafka_zookeeper backend frontend mongodb monitoring weather_fetch
+- hosts: kafka_zookeeper backend frontend mongodb monitoring weather_fetch collect_alert
   become: true
   vars:
     ansible_ssh_common_args: '-o StrictHostKeyChecking=no'

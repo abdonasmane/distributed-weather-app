@@ -16,6 +16,7 @@ mongo_password = os.getenv('MONGO_INITDB_DATABASE_PASSWORD')
 mongo_host = os.getenv('MONGO_HOST', 'mongo-container')  
 mongo_port = os.getenv('MONGO_PORT', '27017')  
 mongo_db = os.getenv('MONGO_INITDB_DATABASE')  
+kafka_ip = os.getenv('KAFKA_IP')
 
 # Vérifier si les variables sont définies
 if not mongo_user or not mongo_password or not mongo_host or not mongo_port or not mongo_db:
@@ -79,7 +80,7 @@ def produce_weather_data():
     cities = get_user_cities()
     print(f"Villes récupérées : {cities}")
     
-    producer = KafkaProducer(bootstrap_servers=['kafka-container:9092'], 
+    producer = KafkaProducer(bootstrap_servers=[[f"{kafka_ip}:9092"]], 
                              value_serializer=lambda x: json.dumps(x).encode('utf-8'))
 
     for city in cities:

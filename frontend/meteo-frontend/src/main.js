@@ -13,7 +13,7 @@ const app = createApp(App)
 // This URL is the frontend itself since we
 // are using a proxy tha will redirect the requests dedicated
 // to the backend (/api)
-const backendUrl = 'http://localhost';
+const backendUrl = 'http://FRONTEND_PUBLIC_IP';
 
 axios.defaults.baseURL = backendUrl;
 
