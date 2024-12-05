@@ -43,37 +43,68 @@
 
     - block:
 
-      - name: Copy application directory to remote instance
+      - name: Copy application directory of mongodb to remote instance
         copy:
           src: ~/compressed/mongodb.tar.gz
           dest: /home/{{ ansible_user }}
           owner: "{{ ansible_user }}"
           group: "{{ ansible_user }}"
           mode: '0755'
+
+      - name: Copy application directory of monitoring to remote instance
+        copy:
+          src: ~/compressed/monitoring.tar.gz
+          dest: /home/{{ ansible_user }}
+          owner: "{{ ansible_user }}"
+          group: "{{ ansible_user }}"
+          mode: '0755'
     
-      - name: Ensure the application directory exists on remote instance
+      - name: Ensure the application directory of mongodb exists on remote instance
         file:
           path: /home/{{ ansible_user }}/mongodb/
           state: directory
           owner: "{{ ansible_user }}"
           group: "{{ ansible_user }}"
           mode: '0755'
+
+      - name: Ensure the application directory of monitoring exists on remote instance
+        file:
+          path: /home/{{ ansible_user }}/monitoring/
+          state: directory
+          owner: "{{ ansible_user }}"
+          group: "{{ ansible_user }}"
+          mode: '0755'
       
-      - name: Extract application directory on remote instance
+      - name: Extract application directory of mongodb on remote instance
         unarchive:
           src: /home/{{ ansible_user }}/mongodb.tar.gz
           dest: /home/{{ ansible_user }}/mongodb/
           remote_src: yes
       
+      - name: Extract application directory of monitring on remote instance
+        unarchive:
+          src: /home/{{ ansible_user }}/monitoring.tar.gz
+          dest: /home/{{ ansible_user }}/monitoring/
+          remote_src: yes
+      
       rescue:
-        - name: Revert changes if the block fails
+        - name: Revert changes of mongodb if the block fails
           file:
             path: /home/{{ ansible_user }}/mongodb/
+            state: absent
+        - name: Revert changes of monitoring if the block fails
+          file:
+            path: /home/{{ ansible_user }}/monitoring/
             state: absent
 
     - name: Remove mongodb.tar.gz file if it exists
       file:
         path: /home/{{ ansible_user }}/mongodb.tar.gz
+        state: absent
+    
+    - name: Remove monitoring.tar.gz file if it exists
+      file:
+        path: /home/{{ ansible_user }}/monitoring.tar.gz
         state: absent
 
     - name: Build Docker image for mongodb

@@ -2,7 +2,7 @@ groups:                          # Defines groups of alerting rules.
   - name: CPU_Usage_Alerts       # Name of the alert group for organizing related alerts.
     rules:                       # List of alerting rules within this group.
       - alert: HighCPUUsage      # Name of the alert. This identifier is used in notifications and logs.
-        expr: 100 * (1 - avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m]))) > 80
+        expr: 100 * (1 - avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m]))) > 1
                                   # Expression to evaluate CPU usage:
                                   # - `node_cpu_seconds_total{mode="idle"}`: Total time the CPU was idle.
                                   # - `rate(...[5m])`: Calculates the rate of change over the last 5 minutes.

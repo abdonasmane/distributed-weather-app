@@ -24,7 +24,7 @@ resource "google_compute_firewall" "allow_external_ssh_all" {
   }
 
   source_ranges = ["0.0.0.0/0"]
-  target_tags   = ["frontend", "backend", "mongodb", "kafka", "weather-fetch"]
+  target_tags   = ["frontend", "backend", "mongodb", "kafka", "weather-fetch", "monitoring"]
 }
 
 # Define instances with required services
@@ -144,6 +144,29 @@ resource "google_compute_instance" "frontend" {
   }
 }
 
+# Monitoring Instance
+resource "google_compute_instance" "monitoring" {
+  name         = "monitoring-instance"
+  machine_type = "e2-medium"
+  zone         = "us-central1-a"
+  tags         = ["monitoring"]
+
+  boot_disk {
+    initialize_params {
+      image = "debian-cloud/debian-12"
+    }
+  }
+
+  network_interface {
+    network    = google_compute_network.meteo_network.name
+    access_config {}
+  }
+
+  metadata = {
+    ssh-keys = "debian:${var.gcp_pub_ssh_key}"
+  }
+}
+
 # Specific firewall rules to allow communication only between required services
 resource "google_compute_firewall" "backend_to_db_and_kafka" {
   name    = "backend-to-db-and-kafka"
@@ -198,6 +221,20 @@ resource "google_compute_firewall" "allow_http_to_frontend" {
   target_tags = ["frontend"]
 }
 
+resource "google_compute_firewall" "allow_http_to_monitoring" {
+  name    = "allow-http-to-monitoring"
+  network = google_compute_network.meteo_network.name
+
+  allow {
+    protocol = "tcp"
+    ports    = ["1337"]
+  }
+
+  source_ranges = ["0.0.0.0/0"]
+
+  target_tags = ["monitoring"]
+}
+
 resource "google_compute_firewall" "allow_http_to_backend" {
   name    = "allow-http-to-backend"
   network = google_compute_network.meteo_network.name
@@ -210,6 +247,32 @@ resource "google_compute_firewall" "allow_http_to_backend" {
   source_ranges = ["0.0.0.0/0"]
 
   target_tags = ["backend"]
+}
+
+resource "google_compute_firewall" "monitoring_to_all" {
+  name    = "monitoring-to-all"
+  network = google_compute_network.meteo_network.name
+
+  allow {
+    protocol = "tcp"
+    ports    = ["9100", "8080"]
+  }
+
+  source_tags = ["monitoring"]
+  target_tags = ["mongodb", "kafka", "backend", "frontend"]
+}
+
+resource "google_compute_firewall" "monitoring_to_mongo_db" {
+  name    = "monitoring-to-mongo-db"
+  network = google_compute_network.meteo_network.name
+
+  allow {
+    protocol = "tcp"
+    ports    = ["9216"]
+  }
+
+  source_tags = ["monitoring"]
+  target_tags = ["mongodb"]
 }
 
 # Output public and private IPs for Kafka instance
@@ -255,4 +318,13 @@ output "frontend_public_ip" {
 
 output "frontend_private_ip" {
   value = google_compute_instance.frontend.network_interface[0].network_ip
+}
+
+# Output public and private IPs for Monitoring instance
+output "monitoring_public_ip" {
+  value = google_compute_instance.monitoring.network_interface[0].access_config[0].nat_ip
+}
+
+output "monitoring_private_ip" {
+  value = google_compute_instance.monitoring.network_interface[0].network_ip
 }
