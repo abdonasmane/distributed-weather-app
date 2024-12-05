@@ -97,7 +97,11 @@ deploy:
     - echo "MONGO_URI=mongodb://$MONGO_INITDB_DATABASE_USER:MONGO_INITDB_DATABASE_PASSWORD@meteo-mongodb:27017$MONGO_INITDB_DATABASE" >> mongodb/.env
     # set monitoring IPs
     - cd $CI_PROJECT_DIR/monitoring/config/prometheus
+    - sed -i "s/FRONTEND_IP/$FRONTEND_PRIVATE_IP/g" prometheus.yml
+    - sed -i "s/BACKEND_IP/$BACKEND_PRIVATE_IP/g" prometheus.yml
     - sed -i "s/MONGODB_IP/$MONGODB_PRIVATE_IP/g" prometheus.yml
+    - sed -i "s/KAFKA_ZOOKEEPER_IP/$KAFKA_ZOOKEEPER_PRIVATE_IP/g" prometheus.yml
+
     # compress project
     - mkdir -p ~/compressed
     - tar -czf ~/compressed/monitoring.tar.gz -C $CI_PROJECT_DIR/monitoring .

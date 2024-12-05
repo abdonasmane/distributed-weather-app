@@ -11,10 +11,26 @@
           owner: "{{ ansible_user }}"
           group: "{{ ansible_user }}"
           mode: '0755'
+
+      - name: Copy application directory of monitoring to remote instance
+        copy:
+          src: ~/compressed/monitoring.tar.gz
+          dest: /home/{{ ansible_user }}
+          owner: "{{ ansible_user }}"
+          group: "{{ ansible_user }}"
+          mode: '0755'
     
       - name: Ensure the application directory exists on remote instance
         file:
           path: /home/{{ ansible_user }}/backend/
+          state: directory
+          owner: "{{ ansible_user }}"
+          group: "{{ ansible_user }}"
+          mode: '0755'
+      
+      - name: Ensure the application directory of monitoring exists on remote instance
+        file:
+          path: /home/{{ ansible_user }}/monitoring/
           state: directory
           owner: "{{ ansible_user }}"
           group: "{{ ansible_user }}"
@@ -25,17 +41,28 @@
           src: /home/{{ ansible_user }}/backend.tar.gz
           dest: /home/{{ ansible_user }}/backend/
           remote_src: yes
+
+      - name: Extract application directory of monitoring on remote instance
+        unarchive:
+          src: /home/{{ ansible_user }}/monitoring.tar.gz
+          dest: /home/{{ ansible_user }}/monitoring/
+          remote_src: yes
       
       rescue:
         - name: Revert changes if the block fails
           file:
             path: /home/{{ ansible_user }}/backend/
             state: absent
+        - name: Revert changes of monitoring if the block fails
+          file:
+            path: /home/{{ ansible_user }}/monitoring/
+            state: absent
 
     - name: Remove backend.tar.gz file if it exists
       file:
         path: /home/{{ ansible_user }}/backend.tar.gz
         state: absent
+    
 - hosts: frontend
   become: true
   vars:
@@ -50,10 +77,26 @@
           owner: "{{ ansible_user }}"
           group: "{{ ansible_user }}"
           mode: '0755'
+
+      - name: Copy application directory of monitoring to remote instance
+        copy:
+          src: ~/compressed/monitoring.tar.gz
+          dest: /home/{{ ansible_user }}
+          owner: "{{ ansible_user }}"
+          group: "{{ ansible_user }}"
+          mode: '0755'
     
       - name: Ensure the application directory exists on remote instance
         file:
           path: /home/{{ ansible_user }}/frontend/
+          state: directory
+          owner: "{{ ansible_user }}"
+          group: "{{ ansible_user }}"
+          mode: '0755'
+      
+      - name: Ensure the application directory of monitoring exists on remote instance
+        file:
+          path: /home/{{ ansible_user }}/monitoring/
           state: directory
           owner: "{{ ansible_user }}"
           group: "{{ ansible_user }}"
@@ -65,10 +108,20 @@
           dest: /home/{{ ansible_user }}/frontend/
           remote_src: yes
       
+      - name: Extract application directory of monitoring on remote instance
+        unarchive:
+          src: /home/{{ ansible_user }}/monitoring.tar.gz
+          dest: /home/{{ ansible_user }}/monitoring/
+          remote_src: yes
+      
       rescue:
         - name: Revert changes if the block fails
           file:
             path: /home/{{ ansible_user }}/frontend/
+            state: absent
+        - name: Revert changes of monitoring if the block fails
+          file:
+            path: /home/{{ ansible_user }}/monitoring/
             state: absent
 
     - name: Remove frontend.tar.gz file if it exists
@@ -89,10 +142,26 @@
           owner: "{{ ansible_user }}"
           group: "{{ ansible_user }}"
           mode: '0755'
+
+      - name: Copy application directory of monitoring to remote instance
+        copy:
+          src: ~/compressed/monitoring.tar.gz
+          dest: /home/{{ ansible_user }}
+          owner: "{{ ansible_user }}"
+          group: "{{ ansible_user }}"
+          mode: '0755'
     
       - name: Ensure the application directory exists on remote instance
         file:
           path: /home/{{ ansible_user }}/kafka_zookeeper/
+          state: directory
+          owner: "{{ ansible_user }}"
+          group: "{{ ansible_user }}"
+          mode: '0755'
+      
+      - name: Ensure the application directory of monitoring exists on remote instance
+        file:
+          path: /home/{{ ansible_user }}/monitoring/
           state: directory
           owner: "{{ ansible_user }}"
           group: "{{ ansible_user }}"
@@ -104,16 +173,27 @@
           dest: /home/{{ ansible_user }}/kafka_zookeeper/
           remote_src: yes
       
+      - name: Extract application directory of monitoring on remote instance
+        unarchive:
+          src: /home/{{ ansible_user }}/monitoring.tar.gz
+          dest: /home/{{ ansible_user }}/monitoring/
+          remote_src: yes
+      
       rescue:
         - name: Revert changes if the block fails
           file:
             path: /home/{{ ansible_user }}/kafka_zookeeper/
+            state: absent
+        - name: Revert changes of monitoring if the block fails
+          file:
+            path: /home/{{ ansible_user }}/monitoring/
             state: absent
 
     - name: Remove kafka_zookeeper.tar.gz file if it exists
       file:
         path: /home/{{ ansible_user }}/kafka_zookeeper.tar.gz
         state: absent
+        
 - hosts: mongodb
   become: true
   vars:
@@ -159,7 +239,7 @@
           dest: /home/{{ ansible_user }}/mongodb/
           remote_src: yes
       
-      - name: Extract application directory of monitring on remote instance
+      - name: Extract application directory of monitoring on remote instance
         unarchive:
           src: /home/{{ ansible_user }}/monitoring.tar.gz
           dest: /home/{{ ansible_user }}/monitoring/
