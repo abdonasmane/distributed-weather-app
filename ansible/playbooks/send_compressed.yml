@@ -374,6 +374,14 @@
           owner: "{{ ansible_user }}"
           group: "{{ ansible_user }}"
           mode: '0755'
+
+      - name: Copy monitoring directory to remote instance
+        copy:
+          src: ~/compressed/monitoring.tar.gz
+          dest: /home/{{ ansible_user }}
+          owner: "{{ ansible_user }}"
+          group: "{{ ansible_user }}"
+          mode: '0755'
     
       - name: Ensure the collect-server directory exists on remote instance
         file:
@@ -386,6 +394,14 @@
       - name: Ensure the alert-server directory exists on remote instance
         file:
           path: /home/{{ ansible_user }}/alert-server/
+          state: directory
+          owner: "{{ ansible_user }}"
+          group: "{{ ansible_user }}"
+          mode: '0755'
+
+      - name: Ensure the application directory of monitoring exists on remote instance
+        file:
+          path: /home/{{ ansible_user }}/monitoring/
           state: directory
           owner: "{{ ansible_user }}"
           group: "{{ ansible_user }}"
