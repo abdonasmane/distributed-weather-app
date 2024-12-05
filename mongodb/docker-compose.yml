@@ -1,13 +1,11 @@
 services:
-
   # Monitoring Section: Contains all services and configurations related to system and application monitoring
-
   mongo_exporter:
     image: percona/mongodb_exporter:0.40
     container_name: mongo_exporter
     restart: unless-stopped
     environment:
-        MONGODB_URI: mongodb://mongouser:NYyhga3kkm2oVPE@mongodb:27017
+        MONGODB_URI: ${MONGO_URI}
     command: ["--collect-all", "--compatible-mode", "--discovering-mode"]
     ports:
         - "9216:9216"
@@ -46,4 +44,7 @@ services:
     command:
         - '--config.file=/etc/alertmanager/alertmanager.yml'
     restart:
-        always
+        always	
+networks:
+  monitoring_network:
+    external: true

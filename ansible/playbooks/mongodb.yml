@@ -14,6 +14,27 @@
         state: present
         update_cache: yes
 
+    - name: Get OS and architecture
+      shell: |
+        echo "$(uname -s)-$(uname -m)"
+      register: os_info
+
+    - name: Determine latest Docker Compose version
+      uri:
+        url: "https://api.github.com/repos/docker/compose/releases/latest"
+        return_content: yes
+      register: latest_release
+
+    - name: Set Docker Compose download URL
+      set_fact:
+        compose_url: "https://github.com/docker/compose/releases/download/{{ latest_release.json.tag_name }}/docker-compose-{{ os_info.stdout }}"
+
+    - name: Install Docker Compose
+      get_url:
+        url: "{{ compose_url }}"
+        dest: /usr/local/bin/docker-compose
+        mode: 'u+x,g+x'
+
     - name: Start Docker service
       service:
         name: docker
@@ -60,8 +81,18 @@
       args:
         chdir: /home/{{ ansible_user }}/mongodb
 
+    - name: Create Docker network
+      command: docker network create monitoring_network
+      args:
+        chdir: /home/{{ ansible_user }}/mongodb
+
     - name: Run mongodb Docker container
-      command: docker run -d --name meteo-mongodb --env-file /home/{{ ansible_user }}/mongodb/.env -p 27017:27017 meteo-mongodb:latest
+      command: docker run -d --name meteo-mongodb --env-file /home/{{ ansible_user }}/mongodb/.env --network monitoring_network -p 27017:27017 meteo-mongodb:latest
+      args:
+        chdir: /home/{{ ansible_user }}/mongodb
+
+    - name: Run Docker Compose to build and start monitoring containers
+      command: docker-compose up --build -d
       args:
         chdir: /home/{{ ansible_user }}/mongodb
 
