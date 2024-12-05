@@ -31,4 +31,4 @@ EXPOSE 3001
 # CMD ["node", "fetch-weather-server.js"]
 
 # Set the default command to start the Node.js application, using wait-for-it
-CMD /usr/local/bin/wait-for-it.sh kafka:9092 -- node fetch-weather-server.js
+CMD /usr/local/bin/wait-for-it.sh kafka:9092 --timeout=90 -- node fetch-weather-server.js

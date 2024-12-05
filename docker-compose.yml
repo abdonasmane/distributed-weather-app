@@ -11,6 +11,7 @@ services:
       - "2181:2181"
     networks:
       - meteo-network  # Make sure Zookeeper is on the same network
+    restart: unless-stopped  # Restart the container unless manually stopped
 
   kafka:
     container_name: kafka-container
@@ -30,6 +31,7 @@ services:
       - zookeeper
     networks:
       - meteo-network  # Ensure Kafka is also on the same network
+    restart: unless-stopped  # Restart the container unless manually stopped
 
   weather-fetch-server:
     image: weather-fetch-server
@@ -46,6 +48,7 @@ services:
       - "3001:3001"
     depends_on:
       - kafka
+    restart: unless-stopped  # Restart the container unless manually stopped
 
   mongodb:
     container_name: mongo-container
@@ -63,9 +66,8 @@ services:
       - mongo-data:/data/db  # Store MongoDB data persistently
     networks:
       - meteo-network
+    restart: unless-stopped  # Restart the container unless manually stopped
 
-
-    
   backend:
     container_name: backend-container
     build:
@@ -83,6 +85,7 @@ services:
       FRONTEND_URL: ${FRONTEND_URL}
     networks:
       - meteo-network  # Ensure backend is on the same network
+    restart: unless-stopped  # Restart the container unless manually stopped
   
   frontend:
     container_name: frontend-container
@@ -96,6 +99,7 @@ services:
       - backend
     networks:
       - meteo-network  # Ensure frontend is on the same network
+    restart: unless-stopped  # Restart the container unless manually stopped
 
   collect-server:
     container_name: collect-server-container
@@ -105,7 +109,8 @@ services:
       - mongodb
       - kafka
     networks:
-      - meteo-network 
+      - meteo-network
+    restart: unless-stopped  # Restart the container unless manually stopped
 
   alert-server:
     container_name: alert-server-container
@@ -116,11 +121,12 @@ services:
       - mongodb
       - collect-server
     networks:
-      - meteo-network 
+      - meteo-network
+    restart: unless-stopped  # Restart the container unless manually stopped
+
 networks:
   meteo-network:
     name: meteo-network  # Define the network for all services to use
 
-# This will persist the MongoDB data between container restarts.
 volumes:
   mongo-data:

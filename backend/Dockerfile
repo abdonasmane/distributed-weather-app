@@ -35,4 +35,4 @@ EXPOSE 3000
 # # This runs the backend server using the start script defined in package.json
 # CMD ["npm", "start"]
 # Set the default command to start the Node.js application, using wait-for-it
-CMD /usr/local/bin/wait-for-it.sh kafka:9092 -- npm start
+CMD /usr/local/bin/wait-for-it.sh kafka:9092 mongodb:27017 --timeout=90 -- npm start

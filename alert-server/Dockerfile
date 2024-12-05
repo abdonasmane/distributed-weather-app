@@ -13,4 +13,4 @@ RUN apt-get update && apt-get install -y curl && \
     chmod +x /usr/local/bin/wait-for-it.sh
 
 # Attendre que Kafka soit prêt avant de démarrer alert-server.py
-CMD /usr/local/bin/wait-for-it.sh kafka-container:9092 -- python alert-server.py
+CMD /usr/local/bin/wait-for-it.sh kafka-container:9092 --timeout=90 -- python alert-server.py
