@@ -3,58 +3,6 @@
   vars:
     ansible_ssh_common_args: '-o StrictHostKeyChecking=no'
   tasks:
-    
-    - name: Update system packages
-      apt:
-        update_cache: yes
-
-    - name: Install Docker
-      apt:
-        name: docker.io
-        state: present
-        update_cache: yes
-
-    - name: Start Docker service
-      service:
-        name: docker
-        state: started
-        enabled: true
-
-    - block:
-
-      - name: Copy application directory to remote instance
-        copy:
-          src: ~/compressed/weather_fetch.tar.gz
-          dest: /home/{{ ansible_user }}
-          owner: "{{ ansible_user }}"
-          group: "{{ ansible_user }}"
-          mode: '0755'
-    
-      - name: Ensure the application directory exists on remote instance
-        file:
-          path: /home/{{ ansible_user }}/weather_fetch/
-          state: directory
-          owner: "{{ ansible_user }}"
-          group: "{{ ansible_user }}"
-          mode: '0755'
-      
-      - name: Extract application directory on remote instance
-        unarchive:
-          src: /home/{{ ansible_user }}/weather_fetch.tar.gz
-          dest: /home/{{ ansible_user }}/weather_fetch/
-          remote_src: yes
-      
-      rescue:
-        - name: Revert changes if the block fails
-          file:
-            path: /home/{{ ansible_user }}/weather_fetch/
-            state: absent
-
-    - name: Remove weather_fetch.tar.gz file if it exists
-      file:
-        path: /home/{{ ansible_user }}/weather_fetch.tar.gz
-        state: absent
-
     - name: Build Docker image for weather_fetch
       command: docker build -t meteo-weather-fetch:latest .
       args:

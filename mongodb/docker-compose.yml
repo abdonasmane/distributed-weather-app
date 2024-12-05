@@ -38,6 +38,13 @@ services:
     command:
         - '--path.rootfs=/host'
 
+  mongodb:
+    container_name: meteo-mongodb
+    build:
+      context: ./
+    ports:
+      - "27017:27017"
+
   # alertmanager:
   #   image: prom/alertmanager
   #   container_name: alertmanager
@@ -49,6 +56,3 @@ services:
   #       - '--config.file=/etc/alertmanager/alertmanager.yml'
   #   restart:
   #       always
-networks:
-  monitoring_network:
-    external: true

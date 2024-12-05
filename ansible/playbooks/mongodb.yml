@@ -3,100 +3,6 @@
   vars:
     ansible_ssh_common_args: '-o StrictHostKeyChecking=no'
   tasks:
-    
-    - name: Update system packages
-      apt:
-        update_cache: yes
-
-    - name: Install Docker
-      apt:
-        name: docker.io
-        state: present
-        update_cache: yes
-
-    - name: Get OS and architecture
-      shell: |
-        echo "$(uname -s)-$(uname -m)"
-      register: os_info
-
-    - name: Determine latest Docker Compose version
-      uri:
-        url: "https://api.github.com/repos/docker/compose/releases/latest"
-        return_content: yes
-      register: latest_release
-
-    - name: Set Docker Compose download URL
-      set_fact:
-        compose_url: "https://github.com/docker/compose/releases/download/{{ latest_release.json.tag_name }}/docker-compose-{{ os_info.stdout }}"
-
-    - name: Install Docker Compose
-      get_url:
-        url: "{{ compose_url }}"
-        dest: /usr/local/bin/docker-compose
-        mode: 'u+x,g+x'
-
-    - name: Start Docker service
-      service:
-        name: docker
-        state: started
-        enabled: true
-
-    - block:
-
-      - name: Copy application directory of mongodb to remote instance
-        copy:
-          src: ~/compressed/mongodb.tar.gz
-          dest: /home/{{ ansible_user }}
-          owner: "{{ ansible_user }}"
-          group: "{{ ansible_user }}"
-          mode: '0755'
-
-      - name: Copy application directory of monitoring to remote instance
-        copy:
-          src: ~/compressed/monitoring.tar.gz
-          dest: /home/{{ ansible_user }}
-          owner: "{{ ansible_user }}"
-          group: "{{ ansible_user }}"
-          mode: '0755'
-    
-      - name: Ensure the application directory of mongodb exists on remote instance
-        file:
-          path: /home/{{ ansible_user }}/mongodb/
-          state: directory
-          owner: "{{ ansible_user }}"
-          group: "{{ ansible_user }}"
-          mode: '0755'
-
-      - name: Ensure the application directory of monitoring exists on remote instance
-        file:
-          path: /home/{{ ansible_user }}/monitoring/
-          state: directory
-          owner: "{{ ansible_user }}"
-          group: "{{ ansible_user }}"
-          mode: '0755'
-      
-      - name: Extract application directory of mongodb on remote instance
-        unarchive:
-          src: /home/{{ ansible_user }}/mongodb.tar.gz
-          dest: /home/{{ ansible_user }}/mongodb/
-          remote_src: yes
-      
-      - name: Extract application directory of monitring on remote instance
-        unarchive:
-          src: /home/{{ ansible_user }}/monitoring.tar.gz
-          dest: /home/{{ ansible_user }}/monitoring/
-          remote_src: yes
-      
-      rescue:
-        - name: Revert changes of mongodb if the block fails
-          file:
-            path: /home/{{ ansible_user }}/mongodb/
-            state: absent
-        - name: Revert changes of monitoring if the block fails
-          file:
-            path: /home/{{ ansible_user }}/monitoring/
-            state: absent
-
     - name: Remove mongodb.tar.gz file if it exists
       file:
         path: /home/{{ ansible_user }}/mongodb.tar.gz
@@ -107,25 +13,30 @@
         path: /home/{{ ansible_user }}/monitoring.tar.gz
         state: absent
 
-    - name: Build Docker image for mongodb
-      command: docker build -t meteo-mongodb:latest .
-      args:
-        chdir: /home/{{ ansible_user }}/mongodb
+    # - name: Build Docker image for mongodb
+    #   command: docker build -t meteo-mongodb:latest .
+    #   args:
+    #     chdir: /home/{{ ansible_user }}/mongodb
 
-    - name: Create Docker network
-      command: docker network create monitoring_network
-      args:
-        chdir: /home/{{ ansible_user }}/mongodb
+    # - name: Create Docker network
+    #   command: docker network create monitoring_network
+    #   args:
+    #     chdir: /home/{{ ansible_user }}/mongodb
 
-    - name: Run mongodb Docker container
-      command: docker run -d --name meteo-mongodb --env-file /home/{{ ansible_user }}/mongodb/.env --network monitoring_network -p 27017:27017 meteo-mongodb:latest
-      args:
-        chdir: /home/{{ ansible_user }}/mongodb
+    # - name: Run mongodb Docker container
+    #   command: docker run -d --name meteo-mongodb --env-file /home/{{ ansible_user }}/mongodb/.env --network monitoring_network -p 27017:27017 meteo-mongodb:latest
+    #   args:
+    #     chdir: /home/{{ ansible_user }}/mongodb
 
     - name: Run Docker Compose to build and start monitoring containers
       command: docker-compose up --build -d
       args:
         chdir: /home/{{ ansible_user }}/mongodb
 
-    - name: Enable container restart policy
-      command: docker update --restart unless-stopped meteo-mongodb
+    # - name: Run Docker Compose to build and start monitoring containers
+    #   command: docker-compose up --build -d
+    #   args:
+    #     chdir: /home/{{ ansible_user }}/mongodb
+
+    # - name: Enable container restart policy
+    #   command: docker update --restart unless-stopped meteo-mongodb

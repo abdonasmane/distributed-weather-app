@@ -94,7 +94,7 @@ deploy:
     - echo "MONGO_INITDB_DATABASE_USER=$MONGO_INITDB_DATABASE_USER" >> mongodb/.env
     - echo "MONGO_INITDB_DATABASE_PASSWORD=$MONGO_INITDB_DATABASE_PASSWORD" >> mongodb/.env
     - echo "MONGO_INITDB_DATABASE=$MONGO_INITDB_DATABASE" >> mongodb/.env
-    - echo "MONGO_URI=mongodb://$MONGO_INITDB_DATABASE_USER:MONGO_INITDB_DATABASE_PASSWORD@mongodb:27017$MONGO_INITDB_DATABASE" >> mongodb/.env
+    - echo "MONGO_URI=mongodb://$MONGO_INITDB_DATABASE_USER:MONGO_INITDB_DATABASE_PASSWORD@meteo-mongodb:27017$MONGO_INITDB_DATABASE" >> mongodb/.env
     # set monitoring IPs
     - cd $CI_PROJECT_DIR/monitoring/config/prometheus
     - sed -i "s/MONGODB_IP/$MONGODB_PRIVATE_IP/g" prometheus.yml
@@ -116,15 +116,17 @@ deploy:
     - sed -i "s/MONITORING_IP/$MONITORING_PUBLIC_IP/g" inventory.ini
 
     # Run playbooks (order must be respected)
+    - ansible-playbook -i inventory.ini playbooks/docker_install.yml &
+    - ansible-playbook -i inventory.ini playbooks/send_compressed.yml --forks 6 &
+    - wait
+    - ansible-playbook -i inventory.ini playbooks/mongodb.yml &
     - ansible-playbook -i inventory.ini playbooks/kafka_zookeeper.yml
-    - sleep 30
-    - ansible-playbook -i inventory.ini playbooks/mongodb.yml
-    - sleep 30
-    - ansible-playbook -i inventory.ini playbooks/weather_fetch.yml
-    - sleep 30
-    - ansible-playbook -i inventory.ini playbooks/backend.yml
-    - sleep 30
+    - sleep 20
+    - ansible-playbook -i inventory.ini playbooks/weather_fetch.yml &
+    - ansible-playbook -i inventory.ini playbooks/backend.yml &
+    - wait
     - ansible-playbook -i inventory.ini playbooks/frontend.yml
+    - ansible-playbook -i inventory.ini playbooks/monitoring.yml
 
 cleanupManuel:
   stage: cleanupManuel

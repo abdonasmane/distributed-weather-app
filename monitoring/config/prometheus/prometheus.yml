@@ -31,44 +31,44 @@ scrape_configs:
       - targets: ["prometheus:9090"]
 
   # Example job for node_exporter
-  - job_name: "node_exporter"
+  - job_name: "node_exporter0"
     static_configs:
       - targets: ["node_exporter:9100"]
       
-  # - job_name: "node_exporter"
+  # - job_name: "node_exporter1"
   #   static_configs:
   #     - targets: ["BACKEND-IP:9100"]
 
-  # - job_name: "node_exporter"
+  # - job_name: "node_exporter2"
   #   static_configs:
   #     - targets: ["FRONTEND-IP:9100"]
 
-  # - job_name: "node_exporter"
+  # - job_name: "node_exporter3"
   #   static_configs:
   #   - targets: ["KAFKA-IP:9100"]
 
-  - job_name: "node_exporter"
+  - job_name: "node_exporter4"
     static_configs:
       - targets: ["MONGODB_IP:9100"]
 
   # Example job for cadvisor
-  - job_name: "cadvisor"
+  - job_name: "cadvisor0"
     static_configs:
       - targets: ["cadvisor:8080"]
 
-  # - job_name: "cadvisor"
+  # - job_name: "cadvisor1"
   #   static_configs:
   #     - targets: ["BACKEND-IP:8080"]
 
-  # - job_name: "cadvisor"
+  # - job_name: "cadvisor2"
   #   static_configs:
   #     - targets: ["FRONTEND-IP:8080"]
 
-  # - job_name: "cadvisor"
+  # - job_name: "cadvisor3"
   #   static_configs:
   #     - targets: ["KAFKA-IP:8080"]
 
-  - job_name: "cadvisor"
+  - job_name: "cadvisor4"
     static_configs:
       - targets: ["MONGODB_IP:8080"]
 
