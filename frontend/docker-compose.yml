@@ -6,6 +6,8 @@ services:
     # cadvisor exporter
     image: gcr.io/cadvisor/cadvisor:latest
     container_name: cadvisor
+    ports:
+        - "8080:8080"
     volumes:
         - /:/rootfs:ro  # Root filesystem for host metrics
         - /var/run:/var/run:ro  # Access to Docker runtime data
@@ -20,6 +22,8 @@ services:
     # node exporter
     image: quay.io/prometheus/node-exporter:latest
     container_name: node_exporter
+    ports:
+        - "9100:9100"
     restart: unless-stopped
     volumes:
         - '/:/host:ro,rslave'

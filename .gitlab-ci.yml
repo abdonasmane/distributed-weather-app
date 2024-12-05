@@ -100,7 +100,7 @@ deploy:
     - sed -i "s/FRONTEND_IP/$FRONTEND_PRIVATE_IP/g" prometheus.yml
     - sed -i "s/BACKEND_IP/$BACKEND_PRIVATE_IP/g" prometheus.yml
     - sed -i "s/MONGODB_IP/$MONGODB_PRIVATE_IP/g" prometheus.yml
-    - sed -i "s/KAFKA_ZOOKEEPER_IP/$KAFKA_ZOOKEEPER_PRIVATE_IP/g" prometheus.yml
+    - sed -i "s/KAFKA_ZOOKEEPER_IP/$KAFKA_PRIVATE_IP/g" prometheus.yml
 
     # compress project
     - mkdir -p ~/compressed

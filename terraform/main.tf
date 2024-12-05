@@ -235,20 +235,6 @@ resource "google_compute_firewall" "allow_http_to_monitoring" {
   target_tags = ["monitoring"]
 }
 
-resource "google_compute_firewall" "allow_http_to_backend" {
-  name    = "allow-http-to-backend"
-  network = google_compute_network.meteo_network.name
-
-  allow {
-    protocol = "tcp"
-    ports    = ["3000"]
-  }
-
-  source_ranges = ["0.0.0.0/0"]
-
-  target_tags = ["backend"]
-}
-
 resource "google_compute_firewall" "monitoring_to_all" {
   name    = "monitoring-to-all"
   network = google_compute_network.meteo_network.name
@@ -273,6 +259,32 @@ resource "google_compute_firewall" "monitoring_to_mongo_db" {
 
   source_tags = ["monitoring"]
   target_tags = ["mongodb"]
+}
+
+resource "google_compute_firewall" "monitoring_to_kafka" {
+  name    = "monitoring-to-kafka"
+  network = google_compute_network.meteo_network.name
+
+  allow {
+    protocol = "tcp"
+    ports    = ["7070"]
+  }
+
+  source_tags = ["monitoring"]
+  target_tags = ["kafka"]
+}
+
+resource "google_compute_firewall" "monitoring_to_backend" {
+  name    = "monitoring-to-backend"
+  network = google_compute_network.meteo_network.name
+
+  allow {
+    protocol = "tcp"
+    ports    = ["3000"]
+  }
+
+  source_tags = ["monitoring"]
+  target_tags = ["backend"]
 }
 
 # Output public and private IPs for Kafka instance
