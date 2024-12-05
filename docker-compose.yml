@@ -8,7 +8,8 @@ services:
     ports:
       - "2181:2181"
     networks:
-      - meteo-network
+      - meteo-network  # Make sure Zookeeper is on the same network
+    restart: unless-stopped  # Restart the container unless manually stopped
 
   kafka:
     container_name: kafka-container
@@ -36,7 +37,8 @@ services:
     depends_on:
       - zookeeper
     networks:
-      - meteo-network
+      - meteo-network  # Ensure Kafka is also on the same network
+    restart: unless-stopped  # Restart the container unless manually stopped
 
   weather-fetch-server:
     image: weather-fetch-server
@@ -50,13 +52,12 @@ services:
       - "3001:3001"
     depends_on:
       - kafka
-    networks:
-      - meteo-network
+    restart: unless-stopped  # Restart the container unless manually stopped
 
   mongodb:
     container_name: mongo-container
     build:
-      context: ./mongodb
+      context: ./db
     ports:
       - "27017:27017"
     environment:
@@ -65,10 +66,12 @@ services:
       MONGO_INITDB_DATABASE_USER: ${MONGO_INITDB_DATABASE_USER}
       MONGO_INITDB_DATABASE_PASSWORD: ${MONGO_INITDB_DATABASE_PASSWORD}
       MONGO_INITDB_DATABASE: ${MONGO_INITDB_DATABASE}
+    volumes:
+      - mongo-data:/data/db  # Store MongoDB data persistently
     networks:
       - meteo-network
+    restart: unless-stopped  # Restart the container unless manually stopped
 
-    
   backend:
     container_name: backend-container
     build:
@@ -78,8 +81,15 @@ services:
     depends_on:
       - kafka
       - mongodb
+    environment:
+      MONGO_INITDB_DATABASE_USER: ${MONGO_INITDB_DATABASE_USER}
+      MONGO_INITDB_DATABASE_PASSWORD: ${MONGO_INITDB_DATABASE_PASSWORD}
+      MONGO_INITDB_DATABASE: ${MONGO_INITDB_DATABASE}
+      JWT_SECRET: ${JWT_SECRET}
+      FRONTEND_URL: ${FRONTEND_URL}
     networks:
-      - meteo-network
+      - meteo-network  # Ensure backend is on the same network
+    restart: unless-stopped  # Restart the container unless manually stopped
   
   frontend:
     container_name: frontend-container
@@ -87,93 +97,40 @@ services:
       context: ./frontend
     ports:
       - "80:5173"
+    environment:
+      VITE_BACKEND_URL: http://backend-container:3000 
     depends_on:
       - backend
     networks:
-      - meteo-network
+      - meteo-network  # Ensure frontend is on the same network
+    restart: unless-stopped  # Restart the container unless manually stopped
 
-# Monitoring Section: Contains all services and configurations related to system and application monitoring
-
-  prometheus:
-    image: prom/prometheus:latest
-    container_name: prometheus
-    ports:
-        - "9090:9090"  # Expose Prometheus UI on port 9090
-    volumes:
-        - ./monitoring/config/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml  # Prometheus config file
-        - ./monitoring/config/prometheus/rules.yml:/etc/prometheus/rules.yml # Prometheus rules
-        - prometheus-data:/prometheus  # Persist Prometheus data
-    restart: unless-stopped
-    command:
-        - "--config.file=/etc/prometheus/prometheus.yml"
-
-  grafana:
-      image: grafana/grafana:latest
-      depends_on:
-         - prometheus
-      container_name: grafana
-      ports:
-         - "1337:3000"  # Expose Grafana UI on port 1337
-      volumes:
-         - grafana-data:/var/lib/grafana  # Persist Grafana data 
-         - ./monitoring/grafana/provisioning/datasources/:/etc/grafana/provisioning/datasources/  # Mounting the directory containing both the data source
-         - ./monitoring/grafana/provisioning/dashboards/:/etc/grafana/provisioning/dashboards/  # Mounting the directory containing both the dashboard
-      restart: unless-stopped
-
-  cadvisor:
-    # cadvisor exporter
-    image: gcr.io/cadvisor/cadvisor:latest
-    container_name: cadvisor
-    volumes:
-        - /:/rootfs:ro  # Root filesystem for host metrics
-        - /var/run:/var/run:ro  # Access to Docker runtime data
-        - /sys:/sys:ro  # System information
-        - /var/lib/docker/:/var/lib/docker:ro  # Docker metadata
-        - /dev/disk/:/dev/disk:ro  # Disk information
-    devices:
-        - /dev/kmsg  # Access to kernel messages
-    restart: unless-stopped
-  
-  node_exporter:
-    # node exporter
-    image: quay.io/prometheus/node-exporter:latest
-    container_name: node_exporter
-    restart: unless-stopped
-    volumes:
-        - '/:/host:ro,rslave'
-    command:
-        - '--path.rootfs=/host'
-
-  mongo_exporter:
-    image: percona/mongodb_exporter:0.40
-    container_name: mongo_exporter
-    restart: unless-stopped
-    environment:
-        MONGODB_URI: mongodb://mongouser:NYyhga3kkm2oVPE@mongodb:27017
-    command: ["--collect-all", "--compatible-mode", "--discovering-mode"]
-    ports:
-        - "9216:9216"
+  collect-server:
+    container_name: collect-server-container
+    build:
+      context: ./collect-server
     depends_on:
-        - mongodb
+      - mongodb
+      - kafka
+    networks:
+      - meteo-network
+    restart: unless-stopped  # Restart the container unless manually stopped
 
-  alertmanager:
-    image: prom/alertmanager
-    container_name: alertmanager
-    ports:
-        - "9093:9093"
-    volumes:
-        - ./monitoring/config/alertmanager/:/etc/alertmanager
-    command:
-        - '--config.file=/etc/alertmanager/alertmanager.yml'
-    restart:
-        always
-
-volumes:
-   prometheus-data:  # Volume for Prometheus data
-      driver: local
-   grafana-data:  # Volume for Grafana data
-      driver: local
+  alert-server:
+    container_name: alert-server-container
+    build:
+      context: ./alert-server
+    depends_on:
+      - kafka
+      - mongodb
+      - collect-server
+    networks:
+      - meteo-network
+    restart: unless-stopped  # Restart the container unless manually stopped
 
 networks:
   meteo-network:
-    name: meteo-network
+    name: meteo-network  # Define the network for all services to use
+
+volumes:
+  mongo-data:

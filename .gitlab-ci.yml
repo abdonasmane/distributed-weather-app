@@ -85,8 +85,14 @@ deploy:
     - echo "KAFKA_IP=$KAFKA_PRIVATE_IP" >> weather-fetch-server/meteo-weather-fetch/.env
     # setting .env for backend
     - echo "KAFKA_IP=$KAFKA_PRIVATE_IP" >> backend/meteo-backend/.env
+    - echo "JWT_SECRET=$JWT_SECRET" >> backend/meteo-backend/.env
+    - echo "FRONTEND_URL=http://$FRONTEND_PRIVATE_IP" >> backend/meteo-backend/.env
+    - echo "MONGO_INITDB_DATABASE_USER=$MONGO_INITDB_DATABASE_USER" >> backend/meteo-backend/.env
+    - echo "MONGO_INITDB_DATABASE_PASSWORD=$MONGO_INITDB_DATABASE_PASSWORD" >> backend/meteo-backend/.env
+    - echo "MONGO_INITDB_DATABASE=$MONGO_INITDB_DATABASE" >> backend/meteo-backend/.env
+    - echo "MONGODB_PRIVATE_IP=$MONGODB_PRIVATE_IP" >> backend/meteo-backend/.env
     # setting .env for frontend
-    - echo "VITE_BACKEND_INSTANCE_IP=$BACKEND_PUBLIC_IP" > frontend/meteo-frontend/.env
+    - echo "VITE_BACKEND_URL=http://$BACKEND_PUBLIC_IP:3000" > frontend/meteo-frontend/.env
     # setting .env for mongodb
     - echo -e "MONGO_INITDB_ROOT_USERNAME=$MONGO_INITDB_ROOT_USERNAME\nMONGO_INITDB_ROOT_PASSWORD=$MONGO_INITDB_ROOT_PASSWORD\nMONGO_INITDB_DATABASE_USER=$MONGO_INITDB_DATABASE_USER\nMONGO_INITDB_DATABASE_PASSWORD=$MONGO_INITDB_DATABASE_PASSWORD\nMONGO_INITDB_DATABASE=$MONGO_INITDB_DATABASE\nMONGO_URI=$MONGO_INITDB_DATABASE" > mongodb/.env
     - echo "MONGO_INITDB_ROOT_USERNAME=$MONGO_INITDB_ROOT_USERNAME" > mongodb/.env

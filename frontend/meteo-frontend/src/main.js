@@ -8,7 +8,13 @@ import axios from 'axios'
 const app = createApp(App)
 
 // Set base URL for all HTTP requests
-const backendUrl = 'http://' + import.meta.env.VITE_BACKEND_INSTANCE_IP + ':3000';
+// const backendUrl = import.meta.env.VITE_BACKEND_URL;
+
+// This URL is the frontend itself since we
+// are using a proxy tha will redirect the requests dedicated
+// to the backend (/api)
+const backendUrl = 'http://localhost';
+
 axios.defaults.baseURL = backendUrl;
 
 // Make axios available via this.$http in your components

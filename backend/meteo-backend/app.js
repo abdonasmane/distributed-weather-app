@@ -8,12 +8,21 @@ const cors = require('cors');
 // Express Prometheus Middelware
 const promMid = require('express-prometheus-middleware');
 
+// Set up the db
+const db = require('./models/db');
+
 
 var indexRouter = require('./routes/index');
-var usersRouter = require('./routes/users');
-var weatherRouter = require('./routes/weather');
+var usersRouter = require('./routes/usersRoutes');
+var weatherRouter = require('./routes/weatherRoutes');
 
 var app = express();
+const corsOptions = {
+  origin: process.env.FRONTEND_URL, // Adjust to your frontend's origin
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'], // Allowed methods
+  allowedHeaders: ['Content-Type'], // Headers allowed in requests
+  credentials: true, // Allow cookies or Authorization headers
+};
 
 // Configure Prometheus middleware for metrics collection
 
@@ -62,12 +71,12 @@ app.use(express.urlencoded({ extended: true }));
 
 // Allow the server to access and serve all the frontend sattic files
 app.use(express.static(path.join(__dirname, '../../frontend/meteo-frontend')));
-app.use(cors());
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions)); // Preflight requests
 
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
-app.get('/weather', weatherRouter);
-app.post('/weather', weatherRouter);
+app.use('/weather', weatherRouter);
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, '../../frontend/meteo-frontend/index.html'));
 });
