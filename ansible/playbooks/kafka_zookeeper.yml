@@ -3,7 +3,6 @@
   vars:
     ansible_ssh_common_args: '-o StrictHostKeyChecking=no'
   tasks:
-    # Run Docker Compose of the App
     - name: Run Docker Compose to build and start containers
       command: docker-compose up --build -d
       args:

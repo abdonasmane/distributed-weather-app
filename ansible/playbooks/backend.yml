@@ -3,19 +3,7 @@
   vars:
     ansible_ssh_common_args: '-o StrictHostKeyChecking=no'
   tasks:
-    # - name: Build Docker image for backend
-    #   command: docker build -t meteo-backend:latest .
-    #   args:
-    #     chdir: /home/{{ ansible_user }}/backend
-
-    # - name: Run backend Docker container
-    #   command: docker run -d --name meteo-backend -p 3000:3000 meteo-backend:latest
-    #   args:
-    #     chdir: /home/{{ ansible_user }}/backend
-
-    # - name: Enable container restart policy
-    #   command: docker update --restart unless-stopped meteo-backend
-    - name: Run Docker Compose to build and start monitoring containers
+    - name: Run Docker Compose to build and start containers
       command: docker-compose up --build -d
       args:
         chdir: /home/{{ ansible_user }}/backend

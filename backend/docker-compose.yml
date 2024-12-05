@@ -27,7 +27,7 @@ services:
         - '--path.rootfs=/host'
 
   backend:
-    container_name: backend
+    container_name: meteo-backend
     build:
       context: ./
     ports:

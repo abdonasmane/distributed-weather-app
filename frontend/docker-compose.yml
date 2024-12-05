@@ -27,8 +27,8 @@ services:
         - '--path.rootfs=/host'
 
   frontend:
-    container_name: frontend
+    container_name: meteo-frontend
     build:
         context: ./
     ports:
-        - "3000:3000"
+        - "80:5173"

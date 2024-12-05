@@ -3,40 +3,8 @@
   vars:
     ansible_ssh_common_args: '-o StrictHostKeyChecking=no'
   tasks:
-    - name: Remove mongodb.tar.gz file if it exists
-      file:
-        path: /home/{{ ansible_user }}/mongodb.tar.gz
-        state: absent
-    
-    - name: Remove monitoring.tar.gz file if it exists
-      file:
-        path: /home/{{ ansible_user }}/monitoring.tar.gz
-        state: absent
-
-    # - name: Build Docker image for mongodb
-    #   command: docker build -t meteo-mongodb:latest .
-    #   args:
-    #     chdir: /home/{{ ansible_user }}/mongodb
-
-    # - name: Create Docker network
-    #   command: docker network create monitoring_network
-    #   args:
-    #     chdir: /home/{{ ansible_user }}/mongodb
-
-    # - name: Run mongodb Docker container
-    #   command: docker run -d --name meteo-mongodb --env-file /home/{{ ansible_user }}/mongodb/.env --network monitoring_network -p 27017:27017 meteo-mongodb:latest
-    #   args:
-    #     chdir: /home/{{ ansible_user }}/mongodb
-
-    - name: Run Docker Compose to build and start monitoring containers
+    - name: Run Docker Compose to build and start containers
       command: docker-compose up --build -d
       args:
         chdir: /home/{{ ansible_user }}/mongodb
 
-    # - name: Run Docker Compose to build and start monitoring containers
-    #   command: docker-compose up --build -d
-    #   args:
-    #     chdir: /home/{{ ansible_user }}/mongodb
-
-    # - name: Enable container restart policy
-    #   command: docker update --restart unless-stopped meteo-mongodb

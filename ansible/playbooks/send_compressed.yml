@@ -57,7 +57,10 @@
           file:
             path: /home/{{ ansible_user }}/monitoring/
             state: absent
-
+    - name: Remove monitoring.tar.gz file if it exists
+      file:
+        path: /home/{{ ansible_user }}/monitoring.tar.gz
+        state: absent
     - name: Remove backend.tar.gz file if it exists
       file:
         path: /home/{{ ansible_user }}/backend.tar.gz
@@ -123,7 +126,10 @@
           file:
             path: /home/{{ ansible_user }}/monitoring/
             state: absent
-
+    - name: Remove monitoring.tar.gz file if it exists
+      file:
+        path: /home/{{ ansible_user }}/monitoring.tar.gz
+        state: absent
     - name: Remove frontend.tar.gz file if it exists
       file:
         path: /home/{{ ansible_user }}/frontend.tar.gz
@@ -188,7 +194,10 @@
           file:
             path: /home/{{ ansible_user }}/monitoring/
             state: absent
-
+    - name: Remove monitoring.tar.gz file if it exists
+      file:
+        path: /home/{{ ansible_user }}/monitoring.tar.gz
+        state: absent
     - name: Remove kafka_zookeeper.tar.gz file if it exists
       file:
         path: /home/{{ ansible_user }}/kafka_zookeeper.tar.gz
@@ -254,6 +263,14 @@
           file:
             path: /home/{{ ansible_user }}/monitoring/
             state: absent
+    - name: Remove monitoring.tar.gz file if it exists
+      file:
+        path: /home/{{ ansible_user }}/monitoring.tar.gz
+        state: absent
+    - name: Remove mongodb.tar.gz file if it exists
+      file:
+        path: /home/{{ ansible_user }}/mongodb.tar.gz
+        state: absent
 - hosts: weather_fetch
   become: true
   vars:
@@ -288,7 +305,10 @@
           file:
             path: /home/{{ ansible_user }}/weather_fetch/
             state: absent
-
+    - name: Remove monitoring.tar.gz file if it exists
+      file:
+        path: /home/{{ ansible_user }}/monitoring.tar.gz
+        state: absent
     - name: Remove weather_fetch.tar.gz file if it exists
       file:
         path: /home/{{ ansible_user }}/weather_fetch.tar.gz
