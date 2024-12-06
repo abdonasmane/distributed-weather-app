@@ -5,6 +5,8 @@ import json
 import os
 from urllib.parse import quote_plus
 from dotenv import load_dotenv
+import sys
+sys.stdout = sys.stderr
 
 load_dotenv()
 # Récupérer les valeurs des variables d'environnement
@@ -36,7 +38,7 @@ def alert_users():
                              group_id='alert_users_group')
     
     client = MongoClient(mongo_uri)
-    users_collection = client.meteoDB.users
+    users_collection = client[mongo_db].users
     
     try:
         for msg in consumer:

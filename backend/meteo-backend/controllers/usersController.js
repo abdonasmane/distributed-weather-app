@@ -1,7 +1,15 @@
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
+const axios = require('axios');
+const { Kafka } = require('kafkajs');
 require('dotenv').config();
 
+const kafka_ip = process.env.KAFKA_IP;
+
+const kafka = new Kafka({
+  clientId: 'web-backend',
+  brokers: [kafka_ip+':9092'],
+});
 // Register a new user
 const addUser = async (req, res) => {
   try {
@@ -77,29 +85,97 @@ const getCities = async (req, res) => {
 };
 
 
+const fetchWeatherForecastHourly = async (cityName) => {
+  try {
+    const apiUrl = `https://pro.openweathermap.org/data/2.5/forecast/hourly?q=${cityName}&appid=835ada582bd6c812a2762784bfdf1487&units=metric`;
+    const response = await axios.get(apiUrl);
+
+    if (response.status !== 200) {
+      console.error(`Erreur lors de la récupération de la météo pour ${cityName}: ${response.status}`);
+      return null;
+    }
+
+    const forecastData = response.data;
+
+    // Chercher la première prévision de pluie
+    let rainStart = null;
+    for (const forecast of forecastData.list) {
+      if (forecast.weather[0].main === 'Rain') {
+        rainStart = {
+          start_time: forecast.dt_txt,
+          rain_volume: forecast.rain?.['1h'] || 0,
+        };
+        break;
+      }
+    }
+
+    return {
+      city_id: forecastData.city.id,
+      city_name: forecastData.city.name,
+      country: forecastData.city.country,
+      coordinates: {
+        lat: forecastData.city.coord.lat,
+        lon: forecastData.city.coord.lon,
+      },
+      rain_start: rainStart,
+    };
+  } catch (error) {
+    console.error(`Erreur API OpenWeather: ${error.message}`);
+    return null;
+  }
+};
+
 // Add favorite city
 const addFavoriteCity = async (req, res) => {
   try {
     const { username } = req.user; // Extracted from token
     const { city_name } = req.body;
 
-
+    // Vérifier si l'utilisateur existe
     const user = await User.findOne({ username });
-    if (user) {
-      user.favorites.push({
-        city_name,
-        rain_alert: null, 
-      });
-      await user.save();
-      res.send({ message: 'City added to favorites' });
-    } else {
-      res.status(404).send({ error: 'User not found' });
+    if (!user) {
+      return res.status(404).send({ error: 'User not found' });
     }
+
+    // Récupérer les données météo pour la ville
+    const weatherForecast = await fetchWeatherForecastHourly(city_name);
+
+    if (!weatherForecast) {
+      return res.status(400).send({ error: 'Invalid city name or weather data unavailable' });
+    }
+
+    const normalizedCityName = weatherForecast.city_name; // Utiliser le nom exact de la ville
+
+    // Vérifier si la ville existe déjà dans les favoris
+    const cityExists = user.favorites.some(
+      (fav) => fav.city_name.toLowerCase() === normalizedCityName.toLowerCase()
+    );
+    if (cityExists) {
+      return res.status(400).send({ error: `${normalizedCityName} is already in favorites` });
+    }
+
+    // Ajouter la ville à la liste des favoris avec rain_alert initialisé à null
+    user.favorites.push({
+      city_name: normalizedCityName,
+      rain_alert: null, // Initialisé à null, mis à jour après une alerte
+    });
+    await user.save();
+
+    // Produire les données météo dans le topic Kafka
+    const producer = kafka.producer();
+    await producer.connect();
+    await producer.send({
+      topic: 'weather_data',
+      messages: [{ value: JSON.stringify(weatherForecast) }],
+    });
+    console.log(`Données météo produites pour ${normalizedCityName}`);
+
+    res.send({ message: 'City added to favorites and weather data fetched' });
   } catch (error) {
-    res.status(500).send({ error: 'Error adding favorite' });
+    console.error(`Erreur dans addFavoriteCity: ${error.message}`);
+    res.status(500).send({ error: 'Error adding favorite city' });
   }
 };
-
 // Remove favorite city
 const deleteFavoriteCity = async (req, res) => {
   try {

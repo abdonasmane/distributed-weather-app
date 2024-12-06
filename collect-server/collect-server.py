@@ -7,13 +7,15 @@ from datetime import datetime, timedelta
 import requests
 import os
 import json
+import sys
+sys.stdout = sys.stderr
 
 # Charger la clé API à partir du fichier .env
 load_dotenv()
 # Récupérer les valeurs des variables d'environnement
 mongo_user = os.getenv('MONGO_INITDB_DATABASE_USER')  
 mongo_password = os.getenv('MONGO_INITDB_DATABASE_PASSWORD')  
-mongo_host = os.getenv('MONGO_HOST', 'mongo-container')  
+mongo_host = os.getenv('MONGODB_PRIVATE_IP')
 mongo_port = os.getenv('MONGO_PORT', '27017')  
 mongo_db = os.getenv('MONGO_INITDB_DATABASE')  
 kafka_ip = os.getenv('KAFKA_IP')
@@ -34,7 +36,7 @@ API_KEY = os.getenv('OPENWEATHER_API_KEY')
 def get_user_cities():
 
     client = MongoClient(mongo_uri)
-    users = client.meteoDB.users
+    users = client[mongo_db].users
     return users.distinct('favorites.city_name')
 
 # Fonction pour récupérer les prévisions météo depuis l'API OpenWeather
