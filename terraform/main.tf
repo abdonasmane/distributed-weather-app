@@ -250,7 +250,7 @@ resource "google_compute_firewall" "allow_http_to_monitoring" {
 
   allow {
     protocol = "tcp"
-    ports    = ["1337"]
+    ports    = ["80"]
   }
 
   source_ranges = ["0.0.0.0/0"]

@@ -15,6 +15,6 @@ receivers:
         auth_username: 'alert.manager.1337@gmail.com' # Username for SMTP authentication.
         auth_password: 'xnqe iquy elfy vxdy '         # Password for SMTP authentication (replace with secure method).
         from: 'alert.manager.587@gmail.com'          # Email address used as the sender.
-        to: 'yassine442@gmail.com'                   # Recipient email address.
+        to: 'yrjeb442@gmail.com'                     # Recipient email address.
         headers:
           subject: 'ALERT: High CPU Usage'

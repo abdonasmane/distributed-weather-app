@@ -18,7 +18,7 @@ services:
          - prometheus
       container_name: grafana
       ports:
-         - "1337:3000"  # Expose Grafana UI on port 1337
+         - "80:3000"  # Expose Grafana UI on port 80
       volumes:
          - grafana-data:/var/lib/grafana  # Persist Grafana data 
          - ../config/grafana/provisioning/datasources/:/etc/grafana/provisioning/datasources/  # Mounting the directory containing both the data source
