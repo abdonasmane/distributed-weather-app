@@ -20,7 +20,7 @@ groups:                          # Defines groups of alerting rules.
   - name: Request_Rate_Alerts      # Name of the alert group for organizing related alerts.
     rules:                       # List of alerting rules within this group.
       - alert: High Request Rate   # Name of the alert. This identifier is used in notifications and logs.
-        expr: rate(http_requests_total[1m]) > 500
+        expr: http_requests_total[1m] > 500
                                   # Expression to evaluate request rate:
                                   # - `rate(http_requests_total[1m])`: Calculates the rate of HTTP requests over the last 1 minute.
                                   # - Triggers the alert if the rate exceeds 1000 requests per minute.
