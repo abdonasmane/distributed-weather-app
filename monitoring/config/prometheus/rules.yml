@@ -20,15 +20,14 @@ groups:                          # Defines groups of alerting rules.
   - name: Request_Rate_Alerts      # Name of the alert group for organizing related alerts.
     rules:                       # List of alerting rules within this group.
       - alert: High Request Rate   # Name of the alert. This identifier is used in notifications and logs.
-        expr: http_requests_total[1m] > 500
+        expr: increase(http_requests_total[10s]) > 500
                                   # Expression to evaluate request rate:
-                                  # - `rate(http_requests_total[1m])`: Calculates the rate of HTTP requests over the last 1 minute.
-                                  # - Triggers the alert if the rate exceeds 1000 requests per minute.
-        for: 1m                  # Alert fires only if the condition persists for 1 minute.
+                                  # - `rate(http_requests_total[10s])`: Calculates the rate of HTTP requests over the last 10 seconds.
+        for: 10s                  # Alert fires only if the condition persists for 10 seconds.
         labels:                  # Labels to categorize and prioritize the alert.
           severity: critical     # Severity level of the alert, indicating a warning issue.
         annotations:             # Additional metadata to include in the alert notification.
           summary: "High request rate detected"
                                   # A brief summary of the issue.
-          description: "The request rate has exceeded 500 requests per minute for the last minute."
+          description: "The total number of requests has exceeded 500 requests last 10 seconds."
                                   # A detailed description of the alert, including context and duration.
