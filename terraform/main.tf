@@ -1,5 +1,5 @@
 provider "google" {
-  project = "meteo-app-imag"
+  project = "meteo-app-ensimag"
   region  = "us-central2"
 }
 

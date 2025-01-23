@@ -12,7 +12,7 @@ cleanupAuto:
     - echo "$GCP_CREDENTIALS" > /tmp/account.json
     - export GOOGLE_APPLICATION_CREDENTIALS="/tmp/account.json"
     - gcloud auth activate-service-account --key-file=/tmp/account.json
-    - gcloud config set project meteo-app-imag
+    - gcloud config set project meteo-app-ensimag
   script:
     - cd $CI_PROJECT_DIR
     - chmod +x clean-machines.sh
@@ -32,7 +32,7 @@ deploy:
     - echo "$GCP_CREDENTIALS" > /tmp/account.json
     - export GOOGLE_APPLICATION_CREDENTIALS="/tmp/account.json"
     - gcloud auth activate-service-account --key-file=/tmp/account.json
-    - gcloud config set project meteo-app-imag
+    - gcloud config set project meteo-app-ensimag
   script:
     - cd $CI_PROJECT_DIR/terraform
     - terraform init
@@ -99,14 +99,13 @@ deploy:
     - echo "MONGODB_PRIVATE_IP=$MONGODB_PRIVATE_IP" >> backend/.env
     # setting .env for frontend
     - echo "VITE_BACKEND_URL=http://$BACKEND_PRIVATE_IP:3000" > frontend/.env
-    - sed -i "s/FRONTEND_PUBLIC_IP/$FRONTEND_PUBLIC_IP/g" frontend/meteo-frontend/src/main.js
+    - echo "VITE_FRONTEND_URL=http://$FRONTEND_PUBLIC_IP" >> frontend/.env
     # setting .env for mongodb
     - echo "MONGO_INITDB_ROOT_USERNAME=$MONGO_INITDB_ROOT_USERNAME" > mongodb/.env
     - echo "MONGO_INITDB_ROOT_PASSWORD=$MONGO_INITDB_ROOT_PASSWORD" >> mongodb/.env
     - echo "MONGO_INITDB_DATABASE_USER=$MONGO_INITDB_DATABASE_USER" >> mongodb/.env
     - echo "MONGO_INITDB_DATABASE_PASSWORD=$MONGO_INITDB_DATABASE_PASSWORD" >> mongodb/.env
     - echo "MONGO_INITDB_DATABASE=$MONGO_INITDB_DATABASE" >> mongodb/.env
-    - echo "MONGO_URI=mongodb://$MONGO_INITDB_DATABASE_USER:MONGO_INITDB_DATABASE_PASSWORD@meteo-mongodb:27017$MONGO_INITDB_DATABASE" >> mongodb/.env
     # setting .env for collect-server
     - echo "MONGO_INITDB_DATABASE_USER=$MONGO_INITDB_DATABASE_USER" > collect-server/.env
     - echo "MONGO_INITDB_DATABASE_PASSWORD=$MONGO_INITDB_DATABASE_PASSWORD" >> collect-server/.env
@@ -170,7 +169,7 @@ cleanupManuel:
     - echo "$GCP_CREDENTIALS" > /tmp/account.json
     - export GOOGLE_APPLICATION_CREDENTIALS="/tmp/account.json"
     - gcloud auth activate-service-account --key-file=/tmp/account.json
-    - gcloud config set project meteo-app-imag
+    - gcloud config set project meteo-app-ensimag
   script:
     - cd $CI_PROJECT_DIR
     - chmod +x clean-machines.sh

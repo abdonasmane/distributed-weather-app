@@ -1,3 +1,5 @@
+version: '3.8'
+
 services:
   zookeeper:
     container_name: zookeeper-container
@@ -25,15 +27,6 @@ services:
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
       KAFKA_NUM_PARTITIONS: 1
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
-      # JMX Exporter configuration for monitoring
-      EXTRA_ARGS: -javaagent:/opt/jmx_exporter/jmx_prometheus_javaagent-0.18.0.jar=7070:/opt/jmx_exporter/config.yml
-      # JMX port configuration
-      JMX_PORT: 2101
-      # JMX remote options
-      KAFKA_JMX_OPTS: "-Dcom.sun.management.jmxremote=true -Dcom.sun.management.jmxremote.authenticate=false -Dcom.sun.management.jmxremote.ssl=false -Djava.rmi.server.hostname=localhost -Dcom.sun.management.jmxremote.rmi.port=2101"
-    # Volume mapping for JMX Exporter
-    volumes:
-      - ./monitoring/exporters/jmx_exporter/:/opt/jmx_exporter
     depends_on:
       - zookeeper
     networks:
@@ -45,9 +38,12 @@ services:
     build:
       context: ./weather-fetch-server
     container_name: weather-fetch-server
+    networks:
+      - meteo-network  # Use the common meteo-network
     environment:
       - KAFKA_BROKER=kafka:9092
       - ZOOKEEPER_HOST=zookeeper:2181
+      - OPENWEATHER_API_KEY=${OPENWEATHER_API_KEY}
     ports:
       - "3001:3001"
     depends_on:
@@ -57,7 +53,7 @@ services:
   mongodb:
     container_name: mongo-container
     build:
-      context: ./db
+      context: ./mongodb
     ports:
       - "27017:27017"
     environment:
@@ -66,12 +62,11 @@ services:
       MONGO_INITDB_DATABASE_USER: ${MONGO_INITDB_DATABASE_USER}
       MONGO_INITDB_DATABASE_PASSWORD: ${MONGO_INITDB_DATABASE_PASSWORD}
       MONGO_INITDB_DATABASE: ${MONGO_INITDB_DATABASE}
-    volumes:
-      - mongo-data:/data/db  # Store MongoDB data persistently
+    # volumes:
+    #   - mongo-data:/data/db  # Store MongoDB data persistently
     networks:
       - meteo-network
-    restart: unless-stopped  # Restart the container unless manually stopped
-
+    
   backend:
     container_name: backend-container
     build:
@@ -85,8 +80,10 @@ services:
       MONGO_INITDB_DATABASE_USER: ${MONGO_INITDB_DATABASE_USER}
       MONGO_INITDB_DATABASE_PASSWORD: ${MONGO_INITDB_DATABASE_PASSWORD}
       MONGO_INITDB_DATABASE: ${MONGO_INITDB_DATABASE}
+      MONGODB_PRIVATE_IP: ${MONGODB_PRIVATE_IP}
       JWT_SECRET: ${JWT_SECRET}
       FRONTEND_URL: ${FRONTEND_URL}
+      KAFKA_IP: ${KAFKA_IP}
     networks:
       - meteo-network  # Ensure backend is on the same network
     restart: unless-stopped  # Restart the container unless manually stopped
@@ -98,12 +95,12 @@ services:
     ports:
       - "80:5173"
     environment:
-      VITE_BACKEND_URL: http://backend-container:3000 
+      VITE_FRONTEND_URL: http://localhost
+      VITE_BACKEND_URL: http://backend-container:3000
     depends_on:
       - backend
     networks:
       - meteo-network  # Ensure frontend is on the same network
-    restart: unless-stopped  # Restart the container unless manually stopped
 
   collect-server:
     container_name: collect-server-container
@@ -112,8 +109,14 @@ services:
     depends_on:
       - mongodb
       - kafka
+    environment:
+      MONGO_INITDB_DATABASE_USER: ${MONGO_INITDB_DATABASE_USER}
+      MONGO_INITDB_DATABASE_PASSWORD: ${MONGO_INITDB_DATABASE_PASSWORD}
+      MONGO_INITDB_DATABASE: ${MONGO_INITDB_DATABASE}
+      MONGODB_PRIVATE_IP: ${MONGODB_PRIVATE_IP}
+      KAFKA_IP: ${KAFKA_IP}
     networks:
-      - meteo-network
+      - meteo-network 
     restart: unless-stopped  # Restart the container unless manually stopped
 
   alert-server:
@@ -124,13 +127,19 @@ services:
       - kafka
       - mongodb
       - collect-server
+    environment:
+      MONGO_INITDB_DATABASE_USER: ${MONGO_INITDB_DATABASE_USER}
+      MONGO_INITDB_DATABASE_PASSWORD: ${MONGO_INITDB_DATABASE_PASSWORD}
+      MONGO_INITDB_DATABASE: ${MONGO_INITDB_DATABASE}
+      MONGODB_PRIVATE_IP: ${MONGODB_PRIVATE_IP}
+      KAFKA_IP: ${KAFKA_IP}
     networks:
       - meteo-network
     restart: unless-stopped  # Restart the container unless manually stopped
-
 networks:
   meteo-network:
     name: meteo-network  # Define the network for all services to use
 
+# This will persist the MongoDB data between container restarts.
 volumes:
   mongo-data:
