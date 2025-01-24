@@ -29,6 +29,33 @@ services:
         - '/:/host:ro,rslave'
     command:
         - '--path.rootfs=/host'
+  
+  locust-master:
+    build:
+      context: ./locust/  # Assuming Dockerfile is in the same directory
+    container_name: locust-master
+    command: >
+      -f /mnt/locustfile.py --master --host=http://your-app-url
+    ports:
+      - "8089:8089"  # Locust Web UI
+    volumes:
+      - ./locust/scenarios:/mnt
+    environment:
+      - LOCUST_MODE=master
+
+  locust-worker:
+    build:
+      context: ./locust/
+    depends_on:
+      - locust-master
+    command: >
+      -f /mnt/locustfile.py --worker --master-host=locust-master
+    volumes:
+      - ./locust/scenarios:/mnt
+    environment:
+      - LOCUST_MODE=worker
+    deploy:
+      replicas: 4  # Adjust this number for more workers
 
   backend:
     container_name: meteo-backend

@@ -258,6 +258,22 @@ resource "google_compute_firewall" "allow_http_to_monitoring" {
   target_tags = ["monitoring"]
 }
 
+# This is for locust tests (TEAM SRE ASKED TO OPEN THIS PORT hh)
+# because TEAM DEVOPS refused to create a new machine for locust (lack of $)
+resource "google_compute_firewall" "allow_http_to_backend" {
+  name    = "allow-http-to-backend"
+  network = google_compute_network.meteo_network.name
+
+  allow {
+    protocol = "tcp"
+    ports    = ["8089"]
+  }
+
+  source_ranges = ["0.0.0.0/0"]
+
+  target_tags = ["backend"]
+}
+
 resource "google_compute_firewall" "monitoring_to_all" {
   name    = "monitoring-to-all"
   network = google_compute_network.meteo_network.name
