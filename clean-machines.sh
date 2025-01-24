@@ -6,6 +6,7 @@ gcloud compute firewall-rules delete backend-to-db-and-kafka --quiet &
 gcloud compute firewall-rules delete weather-fetch-to-kafka --quiet &
 gcloud compute firewall-rules delete frontend-to-backend --quiet &
 gcloud compute firewall-rules delete allow-http-to-frontend --quiet &
+gcloud compute firewall-rules delete allow-http-to-backend --quiet &
 gcloud compute firewall-rules delete allow-http-to-monitoring --quiet &
 gcloud compute firewall-rules delete monitoring-to-all --quiet &
 gcloud compute firewall-rules delete monitoring-to-mongo-db --quiet &
