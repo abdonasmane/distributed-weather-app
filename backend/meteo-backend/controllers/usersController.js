@@ -14,16 +14,16 @@ const kafka = new Kafka({
 const addUser = async (req, res) => {
   try {
     const { username, password } = req.body;
-    console.log('username and password: ' + username + password);
+    // console.log('username and password: ' + username + password);
 
     if (!username || !password) {
       return res.status(400).send('Username and password are required.');
     }
 
     const user = new User({ username, password });
-    console.log('user object is instantiated' + user);
+    // console.log('user object is instantiated' + user);
     await user.save();
-    console.log('user object is added');
+    // console.log('user object is added');
     res.status(201).send({ message: 'User registered successfully' });
   } catch (error) {
     res.status(400).send({ error: 'Error registering user' });
@@ -37,7 +37,7 @@ const loginUser = async (req, res) => {
     const user = await User.findOne({ username });
     if (user && await user.comparePassword(password)) {
       const token = jwt.sign({ username }, process.env.JWT_SECRET, { expiresIn: '1h' });
-      console.log('Token:', token);
+      // console.log('Token:', token);
       res.send({ message: 'Login successful', token }); // Include token in the response
     } else {
       res.status(400).send({ error: 'Invalid credentials' });
@@ -168,7 +168,7 @@ const addFavoriteCity = async (req, res) => {
       topic: 'weather_data',
       messages: [{ value: JSON.stringify(weatherForecast) }],
     });
-    console.log(`Données météo produites pour ${normalizedCityName}`);
+    // console.log(`Données météo produites pour ${normalizedCityName}`);
 
     res.send({ message: 'City added to favorites and weather data fetched' });
   } catch (error) {

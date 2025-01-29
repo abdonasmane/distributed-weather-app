@@ -4,7 +4,7 @@ const { getWeatherResponse, weatherResponses } = require('../kafka/weather-consu
 
 const getCityWeather = async (req, res) => {
     const city = req.body.city;
-    console.log("Received city: ", city);
+    // console.log("Received city: ", city);
 
     // Send request to Kafka to get weather data for the specified city
     await produceMessage(city);
@@ -28,7 +28,7 @@ const getdefaultWeather = (req, res) => {
         success: true,
         message: "Provide city parameter to get weather data"
     });
-    console.log("Here is your form");
+    // console.log("Here is your form");
 };
 
 module.exports = { getCityWeather, getdefaultWeather };

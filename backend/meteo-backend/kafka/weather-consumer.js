@@ -6,7 +6,7 @@ if (!kafka_ip) {
     console.error('KAFKA_IP is not defined in the .env file!');
     process.exit(1);
 }
-console.log('Kafka IP:', kafka_ip);
+// console.log('Kafka IP:', kafka_ip);
 const kafka = new Kafka({
     clientId: 'weather-app-consumer',
     brokers: [kafka_ip+':9092']
@@ -24,7 +24,7 @@ const consumeMessages = async () => {
             const weatherData = JSON.parse(message.value.toString());
             const city = message.key.toString();
             weatherResponses[city] = weatherData;  // Store the response for retrieval
-            console.log(`Received weather data for ${city}:`, weatherData);
+            // console.log(`Received weather data for ${city}:`, weatherData);
         },
     });
 };

@@ -27,6 +27,12 @@ services:
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
       KAFKA_NUM_PARTITIONS: 1
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      EXTRA_ARGS: -javaagent:/opt/jmx_exporter/jmx_prometheus_javaagent-0.18.0.jar=7070:/opt/jmx_exporter/config.yml
+      JMX_PORT: 2101
+      KAFKA_JMX_OPTS: "-Dcom.sun.management.jmxremote=true -Dcom.sun.management.jmxremote.authenticate=false -Dcom.sun.management.jmxremote.ssl=false -Djava.rmi.server.hostname=localhost -Dcom.sun.management.jmxremote.rmi.port=2101"
+    volumes:
+      - ./monitoring/exporters/jmx_exporter/:/opt/jmx_exporter
+
     depends_on:
       - zookeeper
     networks:
@@ -168,10 +174,95 @@ services:
     networks:
       - meteo-network
     restart: unless-stopped  # Restart the container unless manually stopped
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - "9090:9090"  # Expose Prometheus UI on port 9090
+    volumes:
+      - ./monitoring/config/prometheus/prometheus-local.yml:/etc/prometheus/prometheus.yml  # Prometheus config file
+      - ./monitoring/config/prometheus/rules.yml:/etc/prometheus/rules.yml # Prometheus rules
+      - prometheus-data:/prometheus  # Persist Prometheus data
+    restart: unless-stopped
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+    networks:
+      - meteo-network 
+  grafana:
+    image: grafana/grafana:latest
+    depends_on:
+      - prometheus
+    container_name: grafana
+    ports:
+      - "3002:3000"  # Expose Grafana UI on port 80
+    volumes:
+      - grafana-data:/var/lib/grafana  # Persist Grafana data 
+      - ./monitoring/config/grafana/provisioning/datasources/:/etc/grafana/provisioning/datasources/  # Mounting the directory containing both the data source
+      - ./monitoring/config/grafana/provisioning/dashboards/:/etc/grafana/provisioning/dashboards/  # Mounting the directory containing both the dashboard
+    restart: unless-stopped
+    networks:
+      - meteo-network 
+  cadvisor:
+    # cadvisor exporter
+    image: gcr.io/cadvisor/cadvisor:latest
+    container_name: cadvisor
+    volumes:
+      - /:/rootfs:ro  # Root filesystem for host metrics
+      - /var/run:/var/run:ro  # Access to Docker runtime data
+      - /sys:/sys:ro  # System information
+      - /var/lib/docker/:/var/lib/docker:ro  # Docker metadata
+      - /dev/disk/:/dev/disk:ro  # Disk information
+    devices:
+      - /dev/kmsg  # Access to kernel messages
+    restart: unless-stopped
+    networks:
+      - meteo-network 
+  node_exporter:
+    # node exporter
+    image: quay.io/prometheus/node-exporter:latest
+    container_name: node_exporter
+    restart: unless-stopped
+    volumes:
+      - '/:/host:ro,rslave'
+    command:
+      - '--path.rootfs=/host'
+    networks:
+      - meteo-network 
+  mongo_exporter:
+    image: percona/mongodb_exporter:0.40
+    container_name: mongo_exporter
+    restart: unless-stopped
+    environment:
+      - MONGODB_URI=${MONGODB_URI}
+    command: ["--collect-all", "--compatible-mode", "--discovering-mode"]
+    ports:
+        - "9216:9216"
+    networks:
+      - meteo-network 
+
+  alertmanager:
+    image: prom/alertmanager
+    container_name: alertmanager
+    ports:
+      - "9093:9093"
+    volumes:
+      - ./monitoring/config/alertmanager/:/etc/alertmanager
+    command:
+      - '--config.file=/etc/alertmanager/alertmanager.yml'
+    restart:
+      always
+    networks:
+      - meteo-network 
+
 networks:
   meteo-network:
     name: meteo-network  # Define the network for all services to use
 
 # This will persist the MongoDB data between container restarts.
 volumes:
-  mongo-data:
+  # mongo-data:
+  prometheus-data:  # Volume for Prometheus data
+    driver: local
+  grafana-data:  # Volume for Grafana data
+    driver: local

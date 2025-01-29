@@ -37,20 +37,20 @@ const fetchWeatherData = async (city) => {
 };
 
 const run = async () => {
-    console.log("This the fetch server .... Connecting to kafak");
+    // console.log("This the fetch server .... Connecting to kafak");
     
     await consumer.connect();
     await producer.connect();
     
     
-    console.log("This the fetch server .... Connected to kafak");
+    // console.log("This the fetch server .... Connected to kafak");
     await consumer.subscribe({ topic: 'weather-requests', fromBeginning: true });
-    console.log("This the fetch server .... Subscribed to weather requests");
+    // console.log("This the fetch server .... Subscribed to weather requests");
 
     await consumer.run({
         eachMessage: async ({ topic, partition, message }) => {
             const city = message.value.toString();
-            console.log(`Fetching weather data for ${city}`);
+            // console.log(`Fetching weather data for ${city}`);
 
             try {
                 const weatherData = await fetchWeatherData(city);
@@ -58,7 +58,7 @@ const run = async () => {
                     topic: 'weather-responses',
                     messages: [{ key: city, value: JSON.stringify(weatherData) }]
                 });
-                console.log(`Sent weather data for ${city} to weather-responses`);
+                // console.log(`Sent weather data for ${city} to weather-responses`);
             } catch (error) {
                 console.error(`Failed to fetch weather data for ${city}:`, error);
             }

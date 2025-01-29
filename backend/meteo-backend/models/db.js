@@ -8,8 +8,8 @@ mongoose.connect(mongoURI, {
   useUnifiedTopology: true
 })
   .then(() => {
-    console.log('MongoDB connected successfully');
+    // console.log('MongoDB connected successfully');
   })
   .catch((error) => {
-    console.log('Error connecting to MongoDB:', error);
+    // console.log('Error connecting to MongoDB:', error);
   });
