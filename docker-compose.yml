@@ -50,6 +50,8 @@ services:
       - KAFKA_BROKER=kafka:9092
       - ZOOKEEPER_HOST=zookeeper:2181
       - OPENWEATHER_API_KEY=${OPENWEATHER_API_KEY}
+      - KAFKA_IP=${KAFKA_IP}
+  
     ports:
       - "3001:3001"
     depends_on:

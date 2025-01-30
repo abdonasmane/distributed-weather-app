@@ -82,7 +82,7 @@ def produce_weather_data():
     cities = get_user_cities()
     print(f"Villes récupérées : {cities}")
     
-    producer = KafkaProducer(bootstrap_servers=[[f"{kafka_ip}:9092"]], 
+    producer = KafkaProducer(bootstrap_servers=[f"{kafka_ip}:9092"], 
                              value_serializer=lambda x: json.dumps(x).encode('utf-8'))
 
     for city in cities:
