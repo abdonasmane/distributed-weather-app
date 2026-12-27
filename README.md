@@ -1,70 +1,72 @@
-# **Running the Application Locally 🚀**  
+# Distributed weather app
 
-1. Ensure you have a **`.env` file** at the root of the project.  
-2. Navigate to the project's root directory:  
-   ```sh
-   cd /path/to/project
-   ```
-3. Start the application:  
-   ```sh
-   docker compose up --build
-   ```
-   *(Use `docker-compose up --build` if you’re not using Docker Desktop.)*  
-4. Wait for all containers to start **+ an additional 2-3 minutes** for Kafka to complete its setup.  
-5. Access the application:  
-   - **Locally**: [http://localhost:80](http://localhost:80)  
+A weather application built as a set of small services that communicate through Kafka. Anyone can look up the current weather in a city; registered users can save favourite cities and see when rain is expected there.
 
----  
+The project is mostly about what surrounds the app: automated deployment to Google Cloud with Terraform and Ansible, monitoring with Prometheus and Grafana, and load testing with Locust.
 
-# **Deploying on Google Cloud (GCP) 🌐**  
+## Architecture
 
-A detailed guide is included in the report if you wish to deploy on GCP using your own Git repository and credentials.  
+```mermaid
+flowchart LR
+    U[Browser] --> F[Frontend<br/>Vue]
+    F --> B[Backend<br/>Express]
+    B <--> M[(MongoDB)]
+    B <-->|weather-requests<br/>weather-responses| K{{Kafka}}
+    K <--> W[Weather fetcher<br/>Node.js]
+    W --> O[OpenWeather API]
+    C[Collector<br/>Python] -->|weather_data| K
+    C --> O
+    C --> M
+    K --> A[Alert service<br/>Python]
+    A --> M
+```
 
-To deploy from our repository, follow these steps:  
+| Service | Role |
+|---------|------|
+| `frontend` | Vue single-page app |
+| `backend` | REST API, JWT authentication, favourite cities |
+| `weather-fetch-server` | Answers weather requests from Kafka by calling OpenWeather |
+| `collect-server` | Fetches the forecast of every favourite city at startup, then daily at midnight |
+| `alert-server` | Reads the forecasts and saves rain alerts for the users concerned |
+| `monitoring` | Prometheus, Alertmanager and Grafana with ready-made dashboards |
 
-1. **Trigger the pipeline manually** from our Git repository (**~12 min**).  
-2. **Access the application**:  
-   - 🌍 **Frontend**: `http://FRONTEND_PUBLIC_IP:80` *(Check the deploy job logs for the IP address)*  
-   - 📊 **Grafana Monitoring**: `http://MONITORING_PUBLIC_IP:80` *(Check the deploy job logs for the IP address)*  
-   - 🔥 **Locust Load Testing**: `http://BACKEND_PUBLIC_IP:8089` *(Check the deploy job logs for the IP address)*  
+## Run locally
 
----  
+Requires Docker, and an [OpenWeather](https://openweathermap.org/api) API key. Rain alerts use the hourly forecast endpoint, which needs a paid plan.
 
-# **Monitoring with Grafana 📊**  
+Set your key as `OPENWEATHER_API_KEY` in the `.env` file at the root, then:
 
-## **1️⃣ Accessing the Grafana Dashboard**  
-- **Locally**: [http://localhost:3002](http://localhost:3002)  
-- **On Cloud**: `http://monitoring_machine_ip:80`  
+```bash
+docker compose up --build
+```
 
-## **2️⃣ Logging into Grafana**  
-- **Username**: `admin`  
-- **Password**: `admin`  
-- If prompted to change the password, click **Skip**.  
+Kafka takes two to three minutes to become ready after the containers start.
 
-## **3️⃣ Navigating the Dashboards**  
-- Open **Dashboards** from the left menu.  
-- Select a dashboard based on the service to monitor (Kafka, MongoDB, cAdvisor, etc.).  
+| Interface | Address |
+|-----------|---------|
+| Application | http://localhost |
+| Grafana (`admin` / `admin`) | http://localhost:3002 |
+| Prometheus | http://localhost:9090 |
+| Locust | http://localhost:8089 |
 
-## **4️⃣ Multi-Machine Monitoring (Cloud)**  
-- If running on the cloud, switch between different machines using the dropdown menu at the top.  
-- **Node Exporter** is available on most machines to track **CPU, RAM, and system resource usage**.  
+## Deployment
 
----  
+The GitLab CI pipeline deploys everything to Google Cloud:
 
-# **Load Testing with Locust 🏎️**  
+1. Resources left over from the previous deployment are removed.
+2. Terraform creates the network, the firewall rules and seven virtual machines.
+3. Ansible installs Docker on each machine, then copies and starts the services.
 
-## **1️⃣ Accessing Locust Web Interface**  
-- **Locally**: [http://localhost:8089](http://localhost:8089)  
-- **On Cloud**: `http://BACKEND_PUBLIC_IP:8089`  
+It expects the Google Cloud credentials, SSH keys and application secrets as CI variables. See [`.gitlab-ci.yml`](.gitlab-ci.yml), [`terraform/`](terraform) and [`ansible/`](ansible).
 
-## **2️⃣ Configuring the Load Test**  
-- Do **not** change the **host address**.  
-- Set the following parameters:  
-  - **Number of simulated users**: `500` *(Recommended, but avoid excessive requests to prevent OpenWeather API rate limits.)*  
-  - **Users spawned per second**: `10`.  
+## Monitoring and load testing
 
-## **3️⃣ Viewing Metrics in Grafana**  
-- Open the Grafana dashboard again.  
-- Monitor the real-time performance metrics.  
+Prometheus collects metrics from the backend, Kafka, MongoDB, the containers and the machines. Alerts are defined for CPU usage above 80% and for spikes in request rate.
 
-🚀 Your application is now deployed and fully monitored! 🎯
+The Locust scenario follows a full user journey: sign up, log in, manage favourite cities and request the weather. Watch the OpenWeather rate limits when raising the number of users.
+
+The [project report](report.pdf) (in French) covers the design choices in more detail.
+
+## Authors
+
+Anas Chakir, Adnane El Asli, Abdelhadi Nasmane, Ayman Lmimouni and Yassine Rjeb. Distributed systems project at Grenoble INP - Ensimag.
